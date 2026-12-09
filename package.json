@@ -1,0 +1,10 @@
+{
+  "name": "anaconda-cuadro-mando",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cuadro de mando integral de Anaconda Foods: ventas, márgenes, EBITDA, compras y caja",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

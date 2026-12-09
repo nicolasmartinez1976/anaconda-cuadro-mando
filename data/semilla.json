@@ -1,0 +1,3086 @@
+{
+ "version": 1,
+ "empresa": "Anaconda Foods",
+ "generado": "2026-12-09",
+ "fuente": "Presupuesto_Margenes_Caja_ANACONDA_2025_OK.xlsx",
+ "meses": [
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10",
+  "2026-11",
+  "2026-12",
+  "2027-01",
+  "2027-02",
+  "2027-03",
+  "2027-04",
+  "2027-05",
+  "2027-06",
+  "2027-07",
+  "2027-08",
+  "2027-09",
+  "2027-10",
+  "2027-11",
+  "2027-12"
+ ],
+ "ultimoReal": "2026-10",
+ "canales": [
+  {
+   "id": "exp",
+   "nombre": "Exportación",
+   "diasCobro": 0,
+   "pctPortes": 0.0,
+   "pctMarketing": 0.0,
+   "pctOtros": 0.005
+  },
+  {
+   "id": "del",
+   "nombre": "Delivery",
+   "diasCobro": 30,
+   "pctPortes": 0.08,
+   "pctMarketing": 0.01,
+   "pctOtros": 0.0
+  },
+  {
+   "id": "dis",
+   "nombre": "Distribuidores",
+   "diasCobro": 30,
+   "pctPortes": 0.08,
+   "pctMarketing": 0.01,
+   "pctOtros": 0.0
+  },
+  {
+   "id": "ret",
+   "nombre": "Retail",
+   "diasCobro": 60,
+   "pctPortes": 0.09,
+   "pctMarketing": 0.01,
+   "pctOtros": 0.005
+  },
+  {
+   "id": "hor",
+   "nombre": "Tiendas / Horeca",
+   "diasCobro": 30,
+   "pctPortes": 0.12,
+   "pctMarketing": 0.0,
+   "pctOtros": 0.005
+  },
+  {
+   "id": "onl",
+   "nombre": "Online",
+   "diasCobro": 0,
+   "pctPortes": 0.07,
+   "pctMarketing": 0.01,
+   "pctOtros": 0.005
+  },
+  {
+   "id": "ven",
+   "nombre": "Vending / Aerolíneas",
+   "diasCobro": 30,
+   "pctPortes": 0.05,
+   "pctMarketing": 0.01,
+   "pctOtros": 0.15
+  }
+ ],
+ "familias": [
+  "Palomitas",
+  "Nachos",
+  "Popped",
+  "Guisantos",
+  "Coco",
+  "Ñam",
+  "Popped Ametller"
+ ],
+ "skus": [
+  {
+   "id": "2701",
+   "nombre": "Palomitas Sal Rosa del Himalaya",
+   "familia": "Palomitas",
+   "activo": true,
+   "udsCaja": 12,
+   "costes": {
+    "material": 0.2798,
+    "logistica": 0.0207,
+    "film": 0.0365,
+    "caja": 0.06
+   },
+   "precios": {
+    "exp": 0.53,
+    "del": 0.6,
+    "dis": 0.64,
+    "ret": 0.739,
+    "hor": 0.73,
+    "onl": 1.2,
+    "ven": 0.64
+   },
+   "pvp": 1.14
+  },
+  {
+   "id": "2703",
+   "nombre": "Palomitas Sweet & Salty",
+   "familia": "Palomitas",
+   "activo": true,
+   "udsCaja": 12,
+   "costes": {
+    "material": 0.2722,
+    "logistica": 0.0155,
+    "film": 0.0173,
+    "caja": 0.06
+   },
+   "precios": {
+    "exp": 0.53,
+    "del": 0.6,
+    "dis": 0.644,
+    "ret": 0.739,
+    "hor": 0.728,
+    "onl": 1.2,
+    "ven": 0.64
+   },
+   "pvp": 1.14
+  },
+  {
+   "id": "2712",
+   "nombre": "Palomitas Chocolate & Salt",
+   "familia": "Palomitas",
+   "activo": true,
+   "udsCaja": 12,
+   "costes": {
+    "material": 0.32,
+    "logistica": 0.0077,
+    "film": 0.0173,
+    "caja": 0.06
+   },
+   "precios": {
+    "exp": 0.57,
+    "del": 0.6,
+    "dis": 0.69,
+    "ret": 0.739,
+    "hor": 0.7728,
+    "onl": 1.2,
+    "ven": 0.68
+   },
+   "pvp": 1.14
+  },
+  {
+   "id": "2709",
+   "nombre": "Nachos Garbanzo",
+   "familia": "Nachos",
+   "activo": true,
+   "udsCaja": 10,
+   "costes": {
+    "material": 1.0572,
+    "logistica": 0.2039,
+    "film": 0.0299,
+    "caja": 0.073
+   },
+   "precios": {
+    "exp": 1.63,
+    "del": 1.8,
+    "dis": 1.7825,
+    "ret": 1.98,
+    "hor": 1.94,
+    "onl": 2.95,
+    "ven": 1.79
+   },
+   "pvp": 2.54
+  },
+  {
+   "id": "2715",
+   "nombre": "Nachos Veggie",
+   "familia": "Nachos",
+   "activo": true,
+   "udsCaja": 10,
+   "costes": {
+    "material": 1.1508,
+    "logistica": 0.1623,
+    "film": 0.0299,
+    "caja": 0.073
+   },
+   "precios": {
+    "exp": 1.76,
+    "del": 1.8,
+    "dis": 1.978,
+    "ret": 1.98,
+    "hor": 2.12,
+    "onl": 3.25,
+    "ven": 1.94
+   },
+   "pvp": 2.26
+  },
+  {
+   "id": "2705",
+   "nombre": "Popped Lentejas",
+   "familia": "Popped",
+   "activo": true,
+   "udsCaja": 10,
+   "costes": {
+    "material": 0.5462,
+    "logistica": 0.1089,
+    "film": 0.0319,
+    "caja": 0.0
+   },
+   "precios": {
+    "exp": 1.46,
+    "del": 1.4,
+    "dis": 1.35,
+    "ret": 1.57,
+    "hor": 1.74,
+    "onl": 2.45,
+    "ven": 1.63
+   },
+   "pvp": 2.41
+  },
+  {
+   "id": "2704",
+   "nombre": "Guisantos",
+   "familia": "Guisantos",
+   "activo": true,
+   "udsCaja": 14,
+   "costes": {
+    "material": 0.6183,
+    "logistica": 0.042,
+    "film": 0.0267,
+    "caja": 0.0
+   },
+   "precios": {
+    "exp": 1.2,
+    "del": 1.05,
+    "dis": 1.0695,
+    "ret": 1.191,
+    "hor": 1.29,
+    "onl": 2.15,
+    "ven": 1.2
+   },
+   "pvp": 1.81
+  },
+  {
+   "id": "2706",
+   "nombre": "Coco Chips",
+   "familia": "Coco",
+   "activo": true,
+   "udsCaja": 12,
+   "costes": {
+    "material": 1.0967,
+    "logistica": 0.0,
+    "film": 0.0543,
+    "caja": 0.0
+   },
+   "precios": {
+    "exp": 1.27,
+    "del": 1.17,
+    "dis": 1.403,
+    "ret": 1.5,
+    "hor": 1.51,
+    "onl": 1.95,
+    "ven": 1.38
+   },
+   "pvp": 1.81
+  },
+  {
+   "id": "NAM",
+   "nombre": "Ñam",
+   "familia": "Ñam",
+   "activo": true,
+   "udsCaja": 12,
+   "costes": {
+    "material": 1.7532,
+    "logistica": 0.0,
+    "film": 0.0,
+    "caja": 0.0
+   },
+   "precios": {
+    "exp": 0,
+    "del": 2.06,
+    "dis": 2.0,
+    "ret": 1.9,
+    "hor": 2.28,
+    "onl": 0,
+    "ven": 0
+   },
+   "pvp": 2.41
+  },
+  {
+   "id": "AMET",
+   "nombre": "Popped Ametller",
+   "familia": "Popped Ametller",
+   "activo": true,
+   "udsCaja": 10,
+   "costes": {
+    "material": 0.5376,
+    "logistica": 0.0,
+    "film": 0.0,
+    "caja": 0.0
+   },
+   "precios": {
+    "exp": 0,
+    "del": 0,
+    "dis": 0,
+    "ret": 0.96,
+    "hor": 0,
+    "onl": 0,
+    "ven": 0
+   },
+   "pvp": 2.41
+  }
+ ],
+ "real": {
+  "2025-11": {
+   "canales": {
+    "exp": {
+     "ventas": 1800.32,
+     "coste": 1341.82,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 600.11,
+     "coste": 418.63,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 3750.66,
+     "coste": 2426.75,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 6001.06,
+     "coste": 3544.13,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 2250.4,
+     "coste": 1307.68,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 600.11,
+     "coste": 222.42,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 0.0,
+     "coste": 0.0,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 0.0,
+   "otrosCostes": -13.42,
+   "otrosGastosExpl": 0.0,
+   "estructura": {
+    "Sueldos": 2983.71,
+    "Seguridad Social": 1366.7,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 393.0,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 113.4,
+    "Gastos Apps informaticas Klavijo": 129.62,
+    "Gastos Apps informaticas Sendcloud": 174.5,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas shopify": 191.92,
+    "Telefonia (Virgin)": 9.92,
+    "Gastos Informaticos ERP MARANU": 286.0,
+    "Gastos Bancarios COMISONES - INTERESES": 18.69,
+    "Profesional Independiente - Proyectos": 33.33,
+    "Gastos Comerciales uber-bolt": 87.85,
+    "Gastos oficina": 46.39,
+    "Proveedor Normadat/Darsena": 719.7
+   },
+   "ebitdaExcel": -5743.61
+  },
+  "2025-12": {
+   "canales": {
+    "exp": {
+     "ventas": 2725.06,
+     "coste": 2043.38,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1557.18,
+     "coste": 1094.42,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 11678.84,
+     "coste": 7665.28,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 15571.78,
+     "coste": 9379.19,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 5839.42,
+     "coste": 3187.83,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1557.18,
+     "coste": 589.44,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 0.0,
+     "coste": 0.0,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 0.0,
+   "otrosCostes": 530.3,
+   "otrosGastosExpl": 0.0,
+   "estructura": {
+    "Sueldos": 3249.85,
+    "Seguridad Social": 1415.92,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 350.0,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 102.41,
+    "Gastos Apps informaticas Klavijo": 128.18,
+    "Gastos Apps informaticas Sendcloud": 1044.72,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas shopify": 191.46,
+    "Telefonia (Virgin)": 9.92,
+    "Gastos Informaticos ERP MARANU": 286.0,
+    "Gastos Informaticos FORMACION ERP MARANU": 333.0,
+    "Gastos Bancarios COMISONES - INTERESES": 49.73,
+    "Gastos Comerciales uber-bolt": 83.83,
+    "Gastos oficina": 56.97,
+    "Proveedor Normadat/Darsena": 1074.6,
+    "Gastos Comision Dino Feldman (Comercial)": 188.07,
+    "Laura Salvador": 790.19,
+    "Abogados Seoane (Proceso embargo)": 847.0,
+    "Raquel Marin (Proceso embargo)": 167.8
+   },
+   "ebitdaExcel": -873.55
+  },
+  "2026-01": {
+   "canales": {
+    "exp": {
+     "ventas": 496.32,
+     "coste": 362.45,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1013.88,
+     "coste": 705.51,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 11244.66,
+     "coste": 7390.04,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 14858.07,
+     "coste": 8933.76,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 3025.54,
+     "coste": 1676.51,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1938.26,
+     "coste": 710.73,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 0.0,
+     "coste": 0.0,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 651.58,
+   "otrosCostes": -578.77,
+   "otrosGastosExpl": 4318.08,
+   "estructura": {
+    "Sueldos": 3388.12,
+    "Seguridad Social": 1470.51,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 486.61,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Ediversa": 272.25,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 89.1,
+    "Gastos Apps informaticas Klavijo": 130.59,
+    "Gastos Apps informaticas Sendcloud": 0.9,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 9.8,
+    "Gastos Apps informaticas shopify": 190.84,
+    "Gastos Apps informaticas CHATGPT": 23.0,
+    "Telefonia (Virgin)": 9.92,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": -40.66,
+    "Gastos oficina": -17.47,
+    "Proveedor Normadat/Darsena": 1159.25
+   },
+   "ebitdaExcel": -2702.28
+  },
+  "2026-02": {
+   "canales": {
+    "exp": {
+     "ventas": 652.44,
+     "coste": 476.47,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1116.56,
+     "coste": 751.44,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 7437.46,
+     "coste": 4783.4,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 12685.6,
+     "coste": 7378.16,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 2701.16,
+     "coste": 1452.89,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1937.57,
+     "coste": 710.48,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 117.6,
+     "coste": 117.6,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 514.65,
+   "otrosCostes": -393.64,
+   "otrosGastosExpl": 6156.76,
+   "estructura": {
+    "Sueldos": 3350.03,
+    "Seguridad Social": 1530.78,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "RENFE": 100.6,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 350.0,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 93.72,
+    "Gastos Apps informaticas Klavijo": 127.08,
+    "Gastos Apps informaticas Sendcloud": 60.12,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 9.8,
+    "Gastos Apps informaticas shopify": 168.38,
+    "Gastos Apps informaticas CHATGPT": 23.0,
+    "Diseños Silvia corcuera": 360.0,
+    "Telefonia (Virgin)": 11.1,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Informaticos FORMACION ERP MARANU": 380.0,
+    "Gastos Bancarios COMISONES - INTERESES": -39.17,
+    "Gastos Comerciales uber-bolt": 46.44,
+    "Proveedor Normadat/Darsena": 1506.71
+   },
+   "ebitdaExcel": -7588.63
+  },
+  "2026-03": {
+   "canales": {
+    "exp": {
+     "ventas": 559.68,
+     "coste": 388.73,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1181.88,
+     "coste": 795.4,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 9677.54,
+     "coste": 6224.11,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 17617.55,
+     "coste": 10246.66,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 2332.4,
+     "coste": 1254.54,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1704.28,
+     "coste": 624.94,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 1943.04,
+     "coste": 1212.61,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 546.51,
+   "otrosCostes": -1026.12,
+   "otrosGastosExpl": 6558.36,
+   "estructura": {
+    "Sueldos": 3350.03,
+    "Sueldo Alex": 3355.81,
+    "Seguridad Social": 3392.15,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "Gastos becaria marketing (creacion de contenido)": 57.59,
+    "Alquiler coche(Alex)": 456.61,
+    "Gasto Alex": 140.07,
+    "RENFE": 111.05,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 350.0,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 97.2,
+    "Gastos Apps informaticas Klavijo": 130.83,
+    "Gastos Apps informaticas Sendcloud": 60.12,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 9.56,
+    "Gastos Apps informaticas shopify": 190.41,
+    "Gastos Apps informaticas CHATGPT": 23.0,
+    "Telefonia (Virgin)": 1.18,
+    "Telefonia (Vodafone)": 32.82,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 93.28,
+    "Gastos Comerciales uber-bolt": 157.47,
+    "Gastos oficina": 101.87,
+    "Equipos informáticos": 651.24,
+    "Proveedor Normadat/Darsena": 1518.21
+   },
+   "ebitdaExcel": -10236.38
+  },
+  "2026-04": {
+   "canales": {
+    "exp": {
+     "ventas": 43.2,
+     "coste": 30.0,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1207.12,
+     "coste": 812.38,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 8696.54,
+     "coste": 5593.18,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 16435.58,
+     "coste": 10153.62,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 3069.7,
+     "coste": 1651.12,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1364.52,
+     "coste": 500.35,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 306.24,
+     "coste": 191.12,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {},
+   "otrosIngresos": 151.88,
+   "otrosCostes": -145.9,
+   "otrosGastosExpl": 7618.87,
+   "estructura": {
+    "Sueldos": 3548.95,
+    "Sueldo Alex": 3356.27,
+    "Seguridad Social": 830.13,
+    "Victor": 4049.0,
+    "Gastos Community Manager (Andrea)": 250.0,
+    "Gastos becaria marketing (creacion de contenido)": 195.42,
+    "Alquiler coche(Alex)": 456.61,
+    "Gasto Alex": 352.3,
+    "RENFE": 247.09,
+    "Arrendamiento": 500.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 550.0,
+    "Asesoría Laboral Rios Rosas": 95.0,
+    "Gastos Apps informaticas Ediversa": 272.19,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 97.2,
+    "Gastos Apps informaticas Klavijo": 127.48,
+    "Gastos Apps informaticas Sendcloud": 62.94,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 9.56,
+    "Gastos Apps informaticas shopify": 191.75,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 3.96,
+    "Telefonia (Vodafone)": 41.54,
+    "Marteting dominio y hosting NAMECHEAP": 98.12,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 65.0,
+    "Proveedor Normadat/Darsena": 1370.35
+   },
+   "ebitdaExcel": -12282.35
+  },
+  "2026-05": {
+   "canales": {
+    "exp": {
+     "ventas": 0.0,
+     "coste": 0.0,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 855.64,
+     "coste": 604.23,
+     "portes": 351.57,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 12961.38,
+     "coste": 8883.88,
+     "portes": 1623.41,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 17914.52,
+     "coste": 10971.38,
+     "portes": 1596.22,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 2886.44,
+     "coste": 1613.85,
+     "portes": 461.34,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 692.03,
+     "coste": 273.45,
+     "portes": 307.16,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 1147.2,
+     "coste": 683.05,
+     "portes": 132.29,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "del": {
+     "Palomitas": 526.56,
+     "Nachos": 271.0,
+     "Coco": 58.08
+    },
+    "dis": {
+     "Palomitas": 4728.36,
+     "Nachos": 2767.3,
+     "Popped": 1432.0,
+     "Guisantos": 584.92,
+     "Coco": 16.8,
+     "Ñam": 3432.0
+    },
+    "ret": {
+     "Palomitas": 6684.96,
+     "Nachos": 10394.35,
+     "Popped": 2663.41,
+     "Guisantos": 454.72,
+     "Coco": 162.0,
+     "Otros": -2444.92
+    },
+    "hor": {
+     "Palomitas": 1114.32,
+     "Nachos": 809.6,
+     "Popped": 222.72,
+     "Guisantos": 163.8,
+     "Ñam": 576.0
+    },
+    "onl": {
+     "Palomitas": 234.63,
+     "Nachos": 236.27,
+     "Popped": 57.42,
+     "Guisantos": 18.1,
+     "Ñam": 145.61
+    },
+    "ven": {
+     "Palomitas": 1147.2
+    }
+   },
+   "otrosIngresos": 99.82,
+   "otrosCostes": 825.09,
+   "otrosGastosExpl": 329.58,
+   "estructura": {
+    "Sueldos": 3353.53,
+    "Sueldo Alex": 3356.27,
+    "Seguridad Social": 3586.48,
+    "Victor": 4049.0,
+    "Gastos becaria marketing (creacion de contenido)": 162.76,
+    "Alquiler coche(Alex)": 456.61,
+    "Gasto Alex": 34.95,
+    "Tarjeta personal victor": 130.9,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 350.0,
+    "Asesoría Laboral Rios Rosas": 95.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 110.25,
+    "Gastos Apps informaticas Klavijo": 129.12,
+    "Gastos Apps informaticas Sendcloud": 65.17,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 18.5,
+    "Gastos Apps informaticas shopify": 190.5,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 19.83,
+    "Telefonia (Vodafone)": 41.19,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 42.23,
+    "Gastos oficina": 60.0,
+    "Proveedor Normadat/Darsena": 1743.83
+   },
+   "ebitdaExcel": -11127.11
+  },
+  "2026-06": {
+   "canales": {
+    "exp": {
+     "ventas": 559.68,
+     "coste": 400.78,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 569.84,
+     "coste": 429.86,
+     "portes": 162.46,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 14273.61,
+     "coste": 9647.97,
+     "portes": 1436.58,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 22143.71,
+     "coste": 13632.33,
+     "portes": 2245.84,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 3421.6,
+     "coste": 2189.67,
+     "portes": 389.91,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1770.21,
+     "coste": 945.16,
+     "portes": 187.9,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 1190.4,
+     "coste": 708.77,
+     "portes": 196.29,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "exp": {
+     "Palomitas": 559.68
+    },
+    "del": {
+     "Palomitas": 412.8,
+     "Nachos": 128.0,
+     "Coco": 29.04
+    },
+    "dis": {
+     "Palomitas": 4799.56,
+     "Nachos": 3878.32,
+     "Popped": 1018.38,
+     "Guisantos": 965.11,
+     "Coco": 132.24,
+     "Ñam": 3480.0
+    },
+    "ret": {
+     "Palomitas": 8857.48,
+     "Nachos": 11000.47,
+     "Popped": 1669.1,
+     "Guisantos": 329.28,
+     "Coco": 360.0,
+     "Otros": -72.62
+    },
+    "hor": {
+     "Palomitas": 1369.8,
+     "Nachos": 238.4,
+     "Popped": 111.36,
+     "Guisantos": 127.4,
+     "Coco": 36.24,
+     "Ñam": 1538.4
+    },
+    "onl": {
+     "Palomitas": 585.96,
+     "Nachos": 299.81,
+     "Popped": 117.08,
+     "Guisantos": 31.08,
+     "Coco": 22.85,
+     "Ñam": 713.43
+    },
+    "ven": {
+     "Palomitas": 1190.4
+    }
+   },
+   "otrosIngresos": 518.72,
+   "otrosCostes": -1735.97,
+   "otrosGastosExpl": 269.26,
+   "estructura": {
+    "Sueldos": 3353.53,
+    "Sueldo Alex": 3356.27,
+    "Seguridad Social": 3662.05,
+    "Victor": 4049.0,
+    "Gastos becaria marketing (creacion de contenido)": 275.0,
+    "Alquiler coche(Alex)": 456.61,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 350.0,
+    "Asesoría Laboral Rios Rosas": 86.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 120.42,
+    "Gastos Apps informaticas Klavijo": 129.54,
+    "Gastos Apps informaticas Sendcloud": 61.65,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 19.12,
+    "Geseme": 335.23,
+    "Gastos Apps informaticas shopify": 192.91,
+    "Gastos Apps informaticas CLAUDE": 56.25,
+    "Gastos Apps informaticas CAPCUT": 24.79,
+    "Telefonia (Vodafone)": 41.31,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 36.51,
+    "Gastos Comerciales uber-bolt": 203.52,
+    "Proveedor Normadat/Darsena": 2484.55
+   },
+   "ebitdaExcel": -6966.83
+  },
+  "2026-07": {
+   "canales": {
+    "exp": {
+     "ventas": 538.56,
+     "coste": 385.66,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1876.76,
+     "coste": 1415.72,
+     "portes": 395.66,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 8963.14,
+     "coste": 6014.49,
+     "portes": 2282.05,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 19380.49,
+     "coste": 11964.4,
+     "portes": 1102.79,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 1581.52,
+     "coste": 1012.1,
+     "portes": 284.22,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 123.42,
+     "coste": 65.9,
+     "portes": 181.6,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 204.48,
+     "coste": 121.75,
+     "portes": 51.21,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "exp": {
+     "Palomitas": 538.56
+    },
+    "del": {
+     "Palomitas": 730.92,
+     "Nachos": 226.0,
+     "Popped": 145.6,
+     "Guisantos": 205.8,
+     "Coco": 98.76,
+     "Ñam": 469.68
+    },
+    "dis": {
+     "Palomitas": 5827.32,
+     "Nachos": 1660.98,
+     "Popped": 768.8,
+     "Guisantos": 466.04,
+     "Ñam": 240.0
+    },
+    "ret": {
+     "Palomitas": 6109.1,
+     "Nachos": 7115.39,
+     "Popped": 5213.91,
+     "Guisantos": 942.09
+    },
+    "hor": {
+     "Palomitas": 1065.72,
+     "Nachos": 266.0,
+     "Popped": 125.28,
+     "Guisantos": 72.8,
+     "Coco": 18.12,
+     "Ñam": 33.6
+    },
+    "onl": {
+     "Palomitas": 62.22,
+     "Nachos": 14.78,
+     "Popped": 19.27,
+     "Guisantos": 18.1,
+     "Coco": 9.05
+    },
+    "ven": {
+     "Palomitas": 204.48
+    }
+   },
+   "otrosIngresos": 2641.68,
+   "otrosCostes": -475.58,
+   "otrosGastosExpl": 140.73,
+   "estructura": {
+    "Sueldos": 3496.54,
+    "Sueldo Alex": 3357.21,
+    "Seguridad Social": 3650.63,
+    "Victor": 4049.0,
+    "Alquiler coche(Alex)": 1032.91,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 596.29,
+    "Asesoría Laboral Rios Rosas": 95.0,
+    "Gastos Apps informaticas Ediversa": 272.79,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 227.33,
+    "Gastos Apps informaticas Klavijo": 131.3,
+    "Gastos Apps informaticas Sendcloud": 55.62,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 19.12,
+    "Gastos Apps informaticas shopify": 191.92,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 59.49,
+    "Gastos Apps Informaticas NANO BANANA": 143.88,
+    "Telefonia (Vodafone)": 42.02,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 16.07,
+    "Proveedor Normadat/Darsena": 2964.78,
+    "Deuda Historica Victor": 1747.96,
+    "Proveedor Yo Te Guardo": 826.0
+   },
+   "ebitdaExcel": -13640.04
+  },
+  "2026-08": {
+   "canales": {
+    "exp": {
+     "ventas": 43.2,
+     "coste": 30.93,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1686.88,
+     "coste": 1272.49,
+     "portes": 278.33,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 13714.42,
+     "coste": 9219.67,
+     "portes": 2214.86,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 12476.11,
+     "coste": 8750.26,
+     "portes": 1459.8,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 1974.64,
+     "coste": 1263.68,
+     "portes": 358.13,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 979.95,
+     "coste": 523.22,
+     "portes": 100.43,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 614.4,
+     "coste": 365.82,
+     "portes": 66.6,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "exp": {
+     "Palomitas": 12.72,
+     "Coco": 30.48
+    },
+    "del": {
+     "Palomitas": 437.76,
+     "Nachos": 378.0,
+     "Popped": 246.4,
+     "Guisantos": 88.2,
+     "Coco": 42.12,
+     "Ñam": 494.4
+    },
+    "dis": {
+     "Palomitas": 5946.12,
+     "Nachos": 3707.29,
+     "Popped": 1260.34,
+     "Guisantos": 1280.08,
+     "Coco": 32.59,
+     "Ñam": 1488.0
+    },
+    "ret": {
+     "Palomitas": 4947.91,
+     "Nachos": 4084.36,
+     "Popped": 1704.26,
+     "Guisantos": 1541.58,
+     "Coco": 198.0
+    },
+    "hor": {
+     "Palomitas": 909.48,
+     "Nachos": 687.2,
+     "Popped": 27.84,
+     "Guisantos": 158.6,
+     "Ñam": 191.52
+    },
+    "onl": {
+     "Palomitas": 490.55,
+     "Nachos": 74.52,
+     "Popped": 75.04,
+     "Guisantos": 143.71,
+     "Coco": 52.43,
+     "Ñam": 73.15
+    },
+    "ven": {
+     "Palomitas": 614.4
+    }
+   },
+   "otrosIngresos": 713.28,
+   "otrosCostes": -1022.79,
+   "otrosGastosExpl": 839.7,
+   "estructura": {
+    "Sueldos": 3548.8,
+    "Sueldo Alex": 3357.21,
+    "Seguridad Social": 3662.05,
+    "Victor": 4049.0,
+    "Alquiler coche(Alex)": 456.61,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 550.5,
+    "Asesoría Laboral Rios Rosas": 95.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 243.0,
+    "Gastos Apps informaticas Klavijo": 129.78,
+    "Gastos Apps informaticas Sendcloud": 45.09,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 19.12,
+    "Gastos Apps informaticas shopify": 192.72,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 24.79,
+    "Telefonia (Vodafone)": 42.02,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 59.38,
+    "Gastos Comerciales uber-bolt": 142.0,
+    "Gastos oficina": 20.17,
+    "Proveedor Normadat/Darsena": 2265.03,
+    "Yasmina Comisiones Herbolario Navarro": 1081.38,
+    "Proveedor Yo Te Guardo": 4260.0,
+    "Gastos Josep Comisión-Ventas": 551.59
+   },
+   "ebitdaExcel": -19345.02
+  },
+  "2026-09": {
+   "canales": {
+    "exp": {
+     "ventas": 4448.14,
+     "coste": 2797.12,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 3410.64,
+     "coste": 2502.26,
+     "portes": 522.23,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 16435.26,
+     "coste": 10914.09,
+     "portes": 2090.42,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 26142.13,
+     "coste": 15882.4,
+     "portes": 2688.7,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 3753.52,
+     "coste": 2412.56,
+     "portes": 547.2,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 1559.11,
+     "coste": 673.71,
+     "portes": 212.37,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 568.32,
+     "coste": 338.38,
+     "portes": 177.09,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "exp": {
+     "Palomitas": 133.56,
+     "Nachos": 934.1,
+     "Popped": 1387.0,
+     "Guisantos": 1824.0
+    },
+    "del": {
+     "Palomitas": 1279.08,
+     "Nachos": 630.0,
+     "Popped": 109.2,
+     "Guisantos": 149.1,
+     "Coco": 112.32,
+     "Ñam": 1130.94
+    },
+    "dis": {
+     "Palomitas": 5375.91,
+     "Nachos": 6081.09,
+     "Popped": 1944.7,
+     "Guisantos": 794.6,
+     "Coco": 102.96,
+     "Ñam": 2136.0
+    },
+    "ret": {
+     "Palomitas": 7910.47,
+     "Nachos": 11389.41,
+     "Popped": 3323.77,
+     "Guisantos": 1218.29,
+     "Coco": 38.81,
+     "Ñam": 2261.38
+    },
+    "hor": {
+     "Palomitas": 1438.96,
+     "Nachos": 414.4,
+     "Popped": 389.76,
+     "Guisantos": 413.4,
+     "Coco": 199.32,
+     "Ñam": 897.68
+    },
+    "onl": {
+     "Palomitas": 618.19,
+     "Nachos": 294.82,
+     "Popped": 180.83,
+     "Guisantos": 105.89,
+     "Coco": 72.67,
+     "Ñam": 191.59
+    },
+    "ven": {
+     "Palomitas": 568.32
+    }
+   },
+   "otrosIngresos": 0.0,
+   "otrosCostes": -35520.51,
+   "otrosGastosExpl": 203.12,
+   "estructura": {
+    "Sueldos": 3021.91,
+    "Sueldo Alex": 3357.21,
+    "Seguridad Social": 3662.05,
+    "Victor": 4049.0,
+    "Alquiler coche(Alex)": 456.61,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 550.0,
+    "Asesoría Laboral Rios Rosas": 95.0,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 243.0,
+    "Gastos Apps informaticas Klavijo": 134.93,
+    "Gastos Apps informaticas Sendcloud": 35.73,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 19.12,
+    "PLANETA HUERTO": 1.11,
+    "PRIMOR": 58.97,
+    "Gastos Apps informaticas shopify": 191.71,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 53.98,
+    "Telefonia (Vodafone)": 41.19,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 24.1,
+    "Gastos Comerciales uber-bolt": 152.16,
+    "Gastos oficina": 51.43,
+    "Proveedor Normadat/Darsena": 6177.7,
+    "Yasmina Comisiones Herbolario Navarro": 277.48,
+    "Proveedor Yo Te Guardo": 2500.0
+   },
+   "ebitdaExcel": 23690.07
+  },
+  "2026-10": {
+   "canales": {
+    "exp": {
+     "ventas": 888.85,
+     "coste": 291.74,
+     "portes": 0.0,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "del": {
+     "ventas": 1344.86,
+     "coste": 371.31,
+     "portes": 287.13,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "dis": {
+     "ventas": 16084.72,
+     "coste": 5489.87,
+     "portes": 1818.31,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ret": {
+     "ventas": 27717.8,
+     "coste": 10007.01,
+     "portes": 2647.56,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "hor": {
+     "ventas": 4356.76,
+     "coste": 1064.19,
+     "portes": 410.19,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "onl": {
+     "ventas": 850.6,
+     "coste": 183.9,
+     "portes": 173.03,
+     "marketing": 0.0,
+     "otros": 0.0
+    },
+    "ven": {
+     "ventas": 1336.32,
+     "coste": 584.08,
+     "portes": 49.48,
+     "marketing": 0.0,
+     "otros": 0.0
+    }
+   },
+   "familias": {
+    "exp": {
+     "Palomitas": 559.68
+    },
+    "del": {
+     "Palomitas": 403.56,
+     "Nachos": 378.0,
+     "Popped": 98.0,
+     "Guisantos": 94.5,
+     "Ñam": 370.8
+    },
+    "dis": {
+     "Palomitas": 9504.12,
+     "Nachos": 2460.5,
+     "Popped": 1326.1,
+     "Guisantos": 610.0,
+     "Ñam": 2184.0
+    },
+    "ret": {
+     "Palomitas": 7744.7,
+     "Nachos": 10872.02,
+     "Popped": 4939.15,
+     "Guisantos": 2126.77,
+     "Ñam": 1466.8,
+     "Otros": 568.36
+    },
+    "hor": {
+     "Palomitas": 1522.17,
+     "Nachos": 856.8,
+     "Popped": 104.4,
+     "Guisantos": 559.0,
+     "Ñam": 1310.88
+    },
+    "onl": {
+     "Palomitas": 392.92,
+     "Nachos": 261.48,
+     "Popped": 80.91,
+     "Guisantos": 48.6
+    },
+    "ven": {
+     "Palomitas": 1336.32
+    }
+   },
+   "otrosIngresos": 0.0,
+   "otrosCostes": 0.0,
+   "otrosGastosExpl": 172.44,
+   "estructura": {
+    "Sueldos": 3089.89,
+    "Sueldo Alex": 3357.21,
+    "Seguridad Social": 3333.29,
+    "Victor": 4049.0,
+    "Alquiler coche(Alex)": 456.61,
+    "TARJETA ANACONDA Y ALEX": 2749.33,
+    "Arrendamiento": 650.0,
+    "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)": 560.54,
+    "Asesoría Laboral Rios Rosas": 77.0,
+    "Gastos Apps informaticas Ediversa": 275.3,
+    "Gastos Apps informaticas Adobe": 65.54,
+    "Gastos Apps informaticas Google": 243.0,
+    "Gastos Apps informaticas Klavijo": 133.95,
+    "Gastos Apps informaticas Sendcloud": 75.15,
+    "Gastos Apps informaticas Google play almacenamiento drive": 1.99,
+    "Gastos Apps informaticas microsoft": 19.12,
+    "PLANETA HUERTO": 15.61,
+    "PRIMOR": 90.64,
+    "Gastos Apps informaticas shopify": 193.16,
+    "Gastos Apps informaticas CLAUDE": 18.0,
+    "Gastos Apps informaticas CAPCUT": 48.78,
+    "Telefonia (Vodafone)": 41.19,
+    "Gastos Informaticos ERP MARANU": 296.0,
+    "Gastos Bancarios COMISONES - INTERESES": 81.01,
+    "Gastos Comerciales uber-bolt": 165.15,
+    "Proveedor Normadat/Darsena": 3658.13
+   },
+   "ebitdaExcel": 5285.08
+  }
+ },
+ "objetivos": {
+  "2709|exp": {
+   "2026-11": 151,
+   "2026-12": 115,
+   "2027-01": 133,
+   "2027-02": 133,
+   "2027-03": 146,
+   "2027-04": 152,
+   "2027-05": 158,
+   "2027-06": 164,
+   "2027-07": 170,
+   "2027-08": 170,
+   "2027-09": 170,
+   "2027-10": 170,
+   "2027-11": 170,
+   "2027-12": 170
+  },
+  "2715|exp": {
+   "2026-11": 140,
+   "2026-12": 107,
+   "2027-01": 123,
+   "2027-02": 123,
+   "2027-03": 135,
+   "2027-04": 140,
+   "2027-05": 146,
+   "2027-06": 152,
+   "2027-07": 158,
+   "2027-08": 158,
+   "2027-09": 158,
+   "2027-10": 158,
+   "2027-11": 158,
+   "2027-12": 158
+  },
+  "2705|exp": {
+   "2026-11": 555,
+   "2026-12": 383,
+   "2027-01": 441,
+   "2027-02": 442,
+   "2027-03": 484,
+   "2027-04": 503,
+   "2027-05": 522,
+   "2027-06": 543,
+   "2027-07": 565,
+   "2027-08": 565,
+   "2027-09": 565,
+   "2027-10": 565,
+   "2027-11": 565,
+   "2027-12": 565
+  },
+  "2704|exp": {
+   "2026-11": 1351,
+   "2026-12": 612,
+   "2027-01": 705,
+   "2027-02": 707,
+   "2027-03": 774,
+   "2027-04": 804,
+   "2027-05": 836,
+   "2027-06": 869,
+   "2027-07": 904,
+   "2027-08": 904,
+   "2027-09": 904,
+   "2027-10": 904,
+   "2027-11": 904,
+   "2027-12": 904
+  },
+  "2701|del": {
+   "2026-11": 557,
+   "2026-12": 241,
+   "2027-01": 277,
+   "2027-02": 278,
+   "2027-03": 304,
+   "2027-04": 316,
+   "2027-05": 328,
+   "2027-06": 342,
+   "2027-07": 355,
+   "2027-08": 355,
+   "2027-09": 355,
+   "2027-10": 355,
+   "2027-11": 355,
+   "2027-12": 355
+  },
+  "2703|del": {
+   "2026-11": 557,
+   "2026-12": 241,
+   "2027-01": 277,
+   "2027-02": 278,
+   "2027-03": 304,
+   "2027-04": 316,
+   "2027-05": 328,
+   "2027-06": 342,
+   "2027-07": 355,
+   "2027-08": 355,
+   "2027-09": 355,
+   "2027-10": 355,
+   "2027-11": 355,
+   "2027-12": 355
+  },
+  "2712|del": {
+   "2026-11": 557,
+   "2026-12": 241,
+   "2027-01": 277,
+   "2027-02": 278,
+   "2027-03": 304,
+   "2027-04": 316,
+   "2027-05": 328,
+   "2027-06": 342,
+   "2027-07": 355,
+   "2027-08": 355,
+   "2027-09": 355,
+   "2027-10": 355,
+   "2027-11": 355,
+   "2027-12": 355
+  },
+  "2709|del": {
+   "2026-11": 52,
+   "2026-12": 62,
+   "2027-01": 71,
+   "2027-02": 72,
+   "2027-03": 78,
+   "2027-04": 81,
+   "2027-05": 85,
+   "2027-06": 88,
+   "2027-07": 91,
+   "2027-08": 91,
+   "2027-09": 91,
+   "2027-10": 91,
+   "2027-11": 91,
+   "2027-12": 91
+  },
+  "2715|del": {
+   "2026-11": 52,
+   "2026-12": 62,
+   "2027-01": 71,
+   "2027-02": 72,
+   "2027-03": 78,
+   "2027-04": 81,
+   "2027-05": 85,
+   "2027-06": 88,
+   "2027-07": 91,
+   "2027-08": 91,
+   "2027-09": 91,
+   "2027-10": 91,
+   "2027-11": 91,
+   "2027-12": 91
+  },
+  "2705|del": {
+   "2026-11": 24,
+   "2026-12": 25,
+   "2027-01": 28,
+   "2027-02": 28,
+   "2027-03": 31,
+   "2027-04": 32,
+   "2027-05": 34,
+   "2027-06": 35,
+   "2027-07": 36,
+   "2027-08": 36,
+   "2027-09": 36,
+   "2027-10": 36,
+   "2027-11": 36,
+   "2027-12": 36
+  },
+  "2704|del": {
+   "2026-11": 31,
+   "2026-12": 24,
+   "2027-01": 28,
+   "2027-02": 28,
+   "2027-03": 31,
+   "2027-04": 32,
+   "2027-05": 33,
+   "2027-06": 34,
+   "2027-07": 36,
+   "2027-08": 36,
+   "2027-09": 36,
+   "2027-10": 36,
+   "2027-11": 36,
+   "2027-12": 36
+  },
+  "NAM|del": {
+   "2026-11": 77,
+   "2026-12": 128,
+   "2027-01": 147,
+   "2027-02": 147,
+   "2027-03": 161,
+   "2027-04": 168,
+   "2027-05": 174,
+   "2027-06": 181,
+   "2027-07": 188,
+   "2027-08": 188,
+   "2027-09": 188,
+   "2027-10": 188,
+   "2027-11": 188,
+   "2027-12": 188
+  },
+  "2701|dis": {
+   "2026-11": 5708,
+   "2026-12": 2720,
+   "2027-01": 3133,
+   "2027-02": 3140,
+   "2027-03": 3438,
+   "2027-04": 3572,
+   "2027-05": 3712,
+   "2027-06": 3859,
+   "2027-07": 4013,
+   "2027-08": 4013,
+   "2027-09": 4013,
+   "2027-10": 4013,
+   "2027-11": 4013,
+   "2027-12": 4013
+  },
+  "2703|dis": {
+   "2026-11": 5672,
+   "2026-12": 2703,
+   "2027-01": 3113,
+   "2027-02": 3121,
+   "2027-03": 3416,
+   "2027-04": 3550,
+   "2027-05": 3689,
+   "2027-06": 3835,
+   "2027-07": 3988,
+   "2027-08": 3988,
+   "2027-09": 3988,
+   "2027-10": 3988,
+   "2027-11": 3988,
+   "2027-12": 3988
+  },
+  "2712|dis": {
+   "2026-11": 5294,
+   "2026-12": 2523,
+   "2027-01": 2906,
+   "2027-02": 2913,
+   "2027-03": 3189,
+   "2027-04": 3313,
+   "2027-05": 3443,
+   "2027-06": 3580,
+   "2027-07": 3722,
+   "2027-08": 3722,
+   "2027-09": 3722,
+   "2027-10": 3722,
+   "2027-11": 3722,
+   "2027-12": 3722
+  },
+  "2709|dis": {
+   "2026-11": 635,
+   "2026-12": 874,
+   "2027-01": 1007,
+   "2027-02": 1009,
+   "2027-03": 1105,
+   "2027-04": 1148,
+   "2027-05": 1193,
+   "2027-06": 1240,
+   "2027-07": 1289,
+   "2027-08": 1289,
+   "2027-09": 1289,
+   "2027-10": 1289,
+   "2027-11": 1289,
+   "2027-12": 1289
+  },
+  "2715|dis": {
+   "2026-11": 572,
+   "2026-12": 788,
+   "2027-01": 907,
+   "2027-02": 909,
+   "2027-03": 995,
+   "2027-04": 1034,
+   "2027-05": 1075,
+   "2027-06": 1117,
+   "2027-07": 1162,
+   "2027-08": 1162,
+   "2027-09": 1162,
+   "2027-10": 1162,
+   "2027-11": 1162,
+   "2027-12": 1162
+  },
+  "2705|dis": {
+   "2026-11": 1140,
+   "2026-12": 1673,
+   "2027-01": 1927,
+   "2027-02": 1931,
+   "2027-03": 2115,
+   "2027-04": 2197,
+   "2027-05": 2283,
+   "2027-06": 2374,
+   "2027-07": 2469,
+   "2027-08": 2469,
+   "2027-09": 2469,
+   "2027-10": 2469,
+   "2027-11": 2469,
+   "2027-12": 2469
+  },
+  "2704|dis": {
+   "2026-11": 1357,
+   "2026-12": 1094,
+   "2027-01": 1260,
+   "2027-02": 1263,
+   "2027-03": 1383,
+   "2027-04": 1437,
+   "2027-05": 1493,
+   "2027-06": 1552,
+   "2027-07": 1614,
+   "2027-08": 1614,
+   "2027-09": 1614,
+   "2027-10": 1614,
+   "2027-11": 1614,
+   "2027-12": 1614
+  },
+  "NAM|dis": {
+   "2026-11": 943,
+   "2026-12": 1412,
+   "2027-01": 1626,
+   "2027-02": 1630,
+   "2027-03": 1785,
+   "2027-04": 1854,
+   "2027-05": 1927,
+   "2027-06": 2003,
+   "2027-07": 2083,
+   "2027-08": 2083,
+   "2027-09": 2083,
+   "2027-10": 2083,
+   "2027-11": 2083,
+   "2027-12": 2083
+  },
+  "2701|ret": {
+   "2026-11": 6307,
+   "2026-12": 5648,
+   "2027-01": 6505,
+   "2027-02": 6520,
+   "2027-03": 7139,
+   "2027-04": 7417,
+   "2027-05": 7708,
+   "2027-06": 8014,
+   "2027-07": 8333,
+   "2027-08": 8333,
+   "2027-09": 8333,
+   "2027-10": 8333,
+   "2027-11": 8333,
+   "2027-12": 8333
+  },
+  "2703|ret": {
+   "2026-11": 6307,
+   "2026-12": 5648,
+   "2027-01": 6505,
+   "2027-02": 6520,
+   "2027-03": 7139,
+   "2027-04": 7417,
+   "2027-05": 7708,
+   "2027-06": 8014,
+   "2027-07": 8333,
+   "2027-08": 8333,
+   "2027-09": 8333,
+   "2027-10": 8333,
+   "2027-11": 8333,
+   "2027-12": 8333
+  },
+  "2712|ret": {
+   "2026-11": 6307,
+   "2026-12": 5648,
+   "2027-01": 6505,
+   "2027-02": 6520,
+   "2027-03": 7139,
+   "2027-04": 7417,
+   "2027-05": 7708,
+   "2027-06": 8014,
+   "2027-07": 8333,
+   "2027-08": 8333,
+   "2027-09": 8333,
+   "2027-10": 8333,
+   "2027-11": 8333,
+   "2027-12": 8333
+  },
+  "2709|ret": {
+   "2026-11": 6151,
+   "2026-12": 5893,
+   "2027-01": 6788,
+   "2027-02": 6804,
+   "2027-03": 7449,
+   "2027-04": 7739,
+   "2027-05": 8043,
+   "2027-06": 8362,
+   "2027-07": 8695,
+   "2027-08": 8695,
+   "2027-09": 8695,
+   "2027-10": 8695,
+   "2027-11": 8695,
+   "2027-12": 8695
+  },
+  "2715|ret": {
+   "2026-11": 6151,
+   "2026-12": 5893,
+   "2027-01": 6788,
+   "2027-02": 6804,
+   "2027-03": 7449,
+   "2027-04": 7739,
+   "2027-05": 8043,
+   "2027-06": 8362,
+   "2027-07": 8695,
+   "2027-08": 8695,
+   "2027-09": 8695,
+   "2027-10": 8695,
+   "2027-11": 8695,
+   "2027-12": 8695
+  },
+  "2705|ret": {
+   "2026-11": 5955,
+   "2026-12": 6267,
+   "2027-01": 7218,
+   "2027-02": 7235,
+   "2027-03": 7921,
+   "2027-04": 8230,
+   "2027-05": 8553,
+   "2027-06": 8892,
+   "2027-07": 9247,
+   "2027-08": 9247,
+   "2027-09": 9247,
+   "2027-10": 9247,
+   "2027-11": 9247,
+   "2027-12": 9247
+  },
+  "2704|ret": {
+   "2026-11": 5133,
+   "2026-12": 5129,
+   "2027-01": 5908,
+   "2027-02": 5922,
+   "2027-03": 6483,
+   "2027-04": 6736,
+   "2027-05": 7001,
+   "2027-06": 7278,
+   "2027-07": 7568,
+   "2027-08": 7568,
+   "2027-09": 7568,
+   "2027-10": 7568,
+   "2027-11": 7568,
+   "2027-12": 7568
+  },
+  "2706|ret": {
+   "2026-11": 95,
+   "2026-12": 103,
+   "2027-01": 119,
+   "2027-02": 119,
+   "2027-03": 130,
+   "2027-04": 135,
+   "2027-05": 141,
+   "2027-06": 146,
+   "2027-07": 152,
+   "2027-08": 152,
+   "2027-09": 152,
+   "2027-10": 152,
+   "2027-11": 152,
+   "2027-12": 152
+  },
+  "NAM|ret": {
+   "2026-11": 12015,
+   "2026-12": 9238,
+   "2027-01": 10641,
+   "2027-02": 10666,
+   "2027-03": 11677,
+   "2027-04": 12132,
+   "2027-05": 12609,
+   "2027-06": 13108,
+   "2027-07": 13632,
+   "2027-08": 13632,
+   "2027-09": 13632,
+   "2027-10": 13632,
+   "2027-11": 13632,
+   "2027-12": 13632
+  },
+  "AMET|ret": {
+   "2026-11": 5099,
+   "2026-12": 5548,
+   "2027-01": 6390,
+   "2027-02": 6405,
+   "2027-03": 7013,
+   "2027-04": 7286,
+   "2027-05": 7572,
+   "2027-06": 7872,
+   "2027-07": 8186,
+   "2027-08": 8186,
+   "2027-09": 8186,
+   "2027-10": 8186,
+   "2027-11": 8186,
+   "2027-12": 8186
+  },
+  "2701|hor": {
+   "2026-11": 759,
+   "2026-12": 419,
+   "2027-01": 482,
+   "2027-02": 483,
+   "2027-03": 529,
+   "2027-04": 550,
+   "2027-05": 571,
+   "2027-06": 594,
+   "2027-07": 618,
+   "2027-08": 618,
+   "2027-09": 618,
+   "2027-10": 618,
+   "2027-11": 618,
+   "2027-12": 618
+  },
+  "2703|hor": {
+   "2026-11": 761,
+   "2026-12": 420,
+   "2027-01": 484,
+   "2027-02": 485,
+   "2027-03": 531,
+   "2027-04": 551,
+   "2027-05": 573,
+   "2027-06": 596,
+   "2027-07": 619,
+   "2027-08": 619,
+   "2027-09": 619,
+   "2027-10": 619,
+   "2027-11": 619,
+   "2027-12": 619
+  },
+  "2712|hor": {
+   "2026-11": 717,
+   "2026-12": 395,
+   "2027-01": 455,
+   "2027-02": 457,
+   "2027-03": 500,
+   "2027-04": 519,
+   "2027-05": 540,
+   "2027-06": 561,
+   "2027-07": 584,
+   "2027-08": 584,
+   "2027-09": 584,
+   "2027-10": 584,
+   "2027-11": 584,
+   "2027-12": 584
+  },
+  "2709|hor": {
+   "2026-11": 113,
+   "2026-12": 172,
+   "2027-01": 198,
+   "2027-02": 198,
+   "2027-03": 217,
+   "2027-04": 225,
+   "2027-05": 234,
+   "2027-06": 244,
+   "2027-07": 253,
+   "2027-08": 253,
+   "2027-09": 253,
+   "2027-10": 253,
+   "2027-11": 253,
+   "2027-12": 253
+  },
+  "2715|hor": {
+   "2026-11": 104,
+   "2026-12": 157,
+   "2027-01": 181,
+   "2027-02": 181,
+   "2027-03": 199,
+   "2027-04": 206,
+   "2027-05": 214,
+   "2027-06": 223,
+   "2027-07": 232,
+   "2027-08": 232,
+   "2027-09": 232,
+   "2027-10": 232,
+   "2027-11": 232,
+   "2027-12": 232
+  },
+  "2705|hor": {
+   "2026-11": 81,
+   "2026-12": 105,
+   "2027-01": 121,
+   "2027-02": 122,
+   "2027-03": 133,
+   "2027-04": 138,
+   "2027-05": 144,
+   "2027-06": 149,
+   "2027-07": 155,
+   "2027-08": 155,
+   "2027-09": 155,
+   "2027-10": 155,
+   "2027-11": 155,
+   "2027-12": 155
+  },
+  "2704|hor": {
+   "2026-11": 107,
+   "2026-12": 104,
+   "2027-01": 120,
+   "2027-02": 121,
+   "2027-03": 132,
+   "2027-04": 137,
+   "2027-05": 143,
+   "2027-06": 148,
+   "2027-07": 154,
+   "2027-08": 154,
+   "2027-09": 154,
+   "2027-10": 154,
+   "2027-11": 154,
+   "2027-12": 154
+  },
+  "NAM|hor": {
+   "2026-11": 139,
+   "2026-12": 208,
+   "2027-01": 239,
+   "2027-02": 240,
+   "2027-03": 263,
+   "2027-04": 273,
+   "2027-05": 284,
+   "2027-06": 295,
+   "2027-07": 307,
+   "2027-08": 307,
+   "2027-09": 307,
+   "2027-10": 307,
+   "2027-11": 307,
+   "2027-12": 307
+  },
+  "2701|onl": {
+   "2026-11": 84,
+   "2026-12": 64,
+   "2027-01": 74,
+   "2027-02": 74,
+   "2027-03": 81,
+   "2027-04": 85,
+   "2027-05": 88,
+   "2027-06": 91,
+   "2027-07": 95,
+   "2027-08": 95,
+   "2027-09": 95,
+   "2027-10": 95,
+   "2027-11": 95,
+   "2027-12": 95
+  },
+  "2703|onl": {
+   "2026-11": 84,
+   "2026-12": 64,
+   "2027-01": 74,
+   "2027-02": 74,
+   "2027-03": 81,
+   "2027-04": 85,
+   "2027-05": 88,
+   "2027-06": 91,
+   "2027-07": 95,
+   "2027-08": 95,
+   "2027-09": 95,
+   "2027-10": 95,
+   "2027-11": 95,
+   "2027-12": 95
+  },
+  "2712|onl": {
+   "2026-11": 84,
+   "2026-12": 64,
+   "2027-01": 74,
+   "2027-02": 74,
+   "2027-03": 81,
+   "2027-04": 85,
+   "2027-05": 88,
+   "2027-06": 91,
+   "2027-07": 95,
+   "2027-08": 95,
+   "2027-09": 95,
+   "2027-10": 95,
+   "2027-11": 95,
+   "2027-12": 95
+  },
+  "2709|onl": {
+   "2026-11": 18,
+   "2026-12": 40,
+   "2027-01": 46,
+   "2027-02": 46,
+   "2027-03": 50,
+   "2027-04": 52,
+   "2027-05": 54,
+   "2027-06": 56,
+   "2027-07": 58,
+   "2027-08": 58,
+   "2027-09": 58,
+   "2027-10": 58,
+   "2027-11": 58,
+   "2027-12": 58
+  },
+  "2715|onl": {
+   "2026-11": 16,
+   "2026-12": 36,
+   "2027-01": 41,
+   "2027-02": 41,
+   "2027-03": 45,
+   "2027-04": 47,
+   "2027-05": 49,
+   "2027-06": 51,
+   "2027-07": 53,
+   "2027-08": 53,
+   "2027-09": 53,
+   "2027-10": 53,
+   "2027-11": 53,
+   "2027-12": 53
+  },
+  "2705|onl": {
+   "2026-11": 13,
+   "2026-12": 23,
+   "2027-01": 27,
+   "2027-02": 27,
+   "2027-03": 29,
+   "2027-04": 30,
+   "2027-05": 32,
+   "2027-06": 33,
+   "2027-07": 34,
+   "2027-08": 34,
+   "2027-09": 34,
+   "2027-10": 34,
+   "2027-11": 34,
+   "2027-12": 34
+  },
+  "2704|onl": {
+   "2026-11": 6,
+   "2026-12": 8,
+   "2027-01": 10,
+   "2027-02": 10,
+   "2027-03": 11,
+   "2027-04": 11,
+   "2027-05": 11,
+   "2027-06": 12,
+   "2027-07": 12,
+   "2027-08": 12,
+   "2027-09": 12,
+   "2027-10": 12,
+   "2027-11": 12,
+   "2027-12": 12
+  },
+  "2701|ven": {
+   "2026-11": 1017,
+   "2026-12": 492,
+   "2027-01": 566,
+   "2027-02": 568,
+   "2027-03": 621,
+   "2027-04": 646,
+   "2027-05": 671,
+   "2027-06": 698,
+   "2027-07": 725,
+   "2027-08": 725,
+   "2027-09": 725,
+   "2027-10": 725,
+   "2027-11": 725,
+   "2027-12": 725
+  },
+  "2703|ven": {
+   "2026-11": 1017,
+   "2026-12": 492,
+   "2027-01": 566,
+   "2027-02": 568,
+   "2027-03": 621,
+   "2027-04": 646,
+   "2027-05": 671,
+   "2027-06": 698,
+   "2027-07": 725,
+   "2027-08": 725,
+   "2027-09": 725,
+   "2027-10": 725,
+   "2027-11": 725,
+   "2027-12": 725
+  },
+  "2712|ven": {
+   "2026-11": 957,
+   "2026-12": 463,
+   "2027-01": 533,
+   "2027-02": 534,
+   "2027-03": 585,
+   "2027-04": 608,
+   "2027-05": 631,
+   "2027-06": 657,
+   "2027-07": 683,
+   "2027-08": 683,
+   "2027-09": 683,
+   "2027-10": 683,
+   "2027-11": 683,
+   "2027-12": 683
+  }
+ },
+ "estructura": [
+  {
+   "nombre": "Sueldos",
+   "valores": {
+    "2026-11": 3353.53,
+    "2026-12": 3353.53,
+    "2027-01": 3353.53,
+    "2027-02": 3353.53,
+    "2027-03": 3353.53,
+    "2027-04": 3353.53,
+    "2027-05": 3353.53,
+    "2027-06": 3353.53,
+    "2027-07": 3353.53,
+    "2027-08": 3353.53,
+    "2027-09": 3353.53,
+    "2027-10": 3353.53,
+    "2027-11": 3353.53,
+    "2027-12": 3353.53
+   }
+  },
+  {
+   "nombre": "Sueldo Alex",
+   "valores": {
+    "2026-11": 3356.27,
+    "2026-12": 3356.27,
+    "2027-01": 3356.27,
+    "2027-02": 3356.27,
+    "2027-03": 3356.27,
+    "2027-04": 3356.27,
+    "2027-05": 3356.27,
+    "2027-06": 3356.27,
+    "2027-07": 3356.27,
+    "2027-08": 3356.27,
+    "2027-09": 3356.27,
+    "2027-10": 3356.27,
+    "2027-11": 3356.27,
+    "2027-12": 3356.27
+   }
+  },
+  {
+   "nombre": "Seguridad Social",
+   "valores": {
+    "2026-11": 3662.05,
+    "2026-12": 3662.05,
+    "2027-01": 3662.05,
+    "2027-02": 3662.05,
+    "2027-03": 3662.05,
+    "2027-04": 3662.05,
+    "2027-05": 3662.05,
+    "2027-06": 3662.05,
+    "2027-07": 3662.05,
+    "2027-08": 3662.05,
+    "2027-09": 3662.05,
+    "2027-10": 3662.05,
+    "2027-11": 3662.05,
+    "2027-12": 3662.05
+   }
+  },
+  {
+   "nombre": "Victor",
+   "valores": {
+    "2026-11": 4049.0,
+    "2026-12": 4049.0,
+    "2027-01": 4049.0,
+    "2027-02": 4049.0,
+    "2027-03": 4049.0,
+    "2027-04": 4049.0,
+    "2027-05": 4049.0,
+    "2027-06": 4049.0,
+    "2027-07": 4049.0,
+    "2027-08": 4049.0,
+    "2027-09": 4049.0,
+    "2027-10": 4049.0,
+    "2027-11": 4049.0,
+    "2027-12": 4049.0
+   }
+  },
+  {
+   "nombre": "Consejo de Dirección",
+   "valores": {
+    "2026-11": 1000.0,
+    "2026-12": 1000.0,
+    "2027-01": 1000.0,
+    "2027-02": 1000.0,
+    "2027-03": 1000.0,
+    "2027-04": 1000.0,
+    "2027-05": 1000.0,
+    "2027-06": 1000.0,
+    "2027-07": 1000.0,
+    "2027-08": 1000.0,
+    "2027-09": 1000.0,
+    "2027-10": 1000.0,
+    "2027-11": 1000.0,
+    "2027-12": 1000.0
+   }
+  },
+  {
+   "nombre": "Comisiones",
+   "valores": {
+    "2026-11": 1639.14,
+    "2026-12": 1441.74,
+    "2027-01": 1660.62,
+    "2027-02": 1664.53,
+    "2027-03": 1822.35,
+    "2027-04": 1893.38,
+    "2027-05": 1967.76,
+    "2027-06": 2045.7,
+    "2027-07": 2127.34,
+    "2027-08": 2127.34,
+    "2027-09": 2127.34,
+    "2027-10": 2127.34,
+    "2027-11": 2127.34,
+    "2027-12": 2127.34
+   }
+  },
+  {
+   "nombre": "Gastos Community Manager (Andrea)",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos becaria marketing (creacion de contenido)",
+   "valores": {}
+  },
+  {
+   "nombre": "Alquiler coche(Alex)",
+   "valores": {
+    "2026-11": 456.61,
+    "2026-12": 456.61,
+    "2027-01": 456.61,
+    "2027-02": 456.61,
+    "2027-03": 456.61,
+    "2027-04": 456.61,
+    "2027-05": 456.61,
+    "2027-06": 456.61,
+    "2027-07": 456.61,
+    "2027-08": 456.61,
+    "2027-09": 456.61,
+    "2027-10": 456.61,
+    "2027-11": 456.61,
+    "2027-12": 456.61
+   }
+  },
+  {
+   "nombre": "Gasto Alex",
+   "valores": {
+    "2026-11": 150.0,
+    "2026-12": 150.0,
+    "2027-01": 150.0,
+    "2027-02": 150.0,
+    "2027-03": 150.0,
+    "2027-04": 150.0,
+    "2027-05": 150.0,
+    "2027-06": 150.0,
+    "2027-07": 150.0,
+    "2027-08": 150.0,
+    "2027-09": 150.0,
+    "2027-10": 150.0,
+    "2027-11": 150.0,
+    "2027-12": 150.0
+   }
+  },
+  {
+   "nombre": "Tarjeta personal victor",
+   "valores": {
+    "2026-11": 248.88
+   }
+  },
+  {
+   "nombre": "TARJETA ANACONDA Y ALEX",
+   "valores": {
+    "2026-11": 2000.0,
+    "2026-12": 2000.0,
+    "2027-01": 2000.0,
+    "2027-02": 2000.0,
+    "2027-03": 2000.0,
+    "2027-04": 2000.0,
+    "2027-05": 2000.0,
+    "2027-06": 2000.0,
+    "2027-07": 2000.0,
+    "2027-08": 2000.0,
+    "2027-09": 2000.0,
+    "2027-10": 2000.0,
+    "2027-11": 2000.0,
+    "2027-12": 2000.0
+   }
+  },
+  {
+   "nombre": "RENFE",
+   "valores": {}
+  },
+  {
+   "nombre": "Arrendamiento",
+   "valores": {
+    "2026-11": 650.0,
+    "2026-12": 650.0,
+    "2027-01": 650.0,
+    "2027-02": 650.0,
+    "2027-03": 650.0,
+    "2027-04": 650.0,
+    "2027-05": 650.0,
+    "2027-06": 650.0,
+    "2027-07": 650.0,
+    "2027-08": 650.0,
+    "2027-09": 650.0,
+    "2027-10": 650.0,
+    "2027-11": 650.0,
+    "2027-12": 650.0
+   }
+  },
+  {
+   "nombre": "Gastos Gestoría Census&Sami Legal y Fiscal (Raquel)",
+   "valores": {
+    "2026-11": 550.0,
+    "2026-12": 550.0,
+    "2027-01": 550.0,
+    "2027-02": 550.0,
+    "2027-03": 350.0,
+    "2027-04": 350.0,
+    "2027-05": 350.0,
+    "2027-06": 350.0,
+    "2027-07": 350.0,
+    "2027-08": 350.0,
+    "2027-09": 350.0,
+    "2027-10": 350.0,
+    "2027-11": 350.0,
+    "2027-12": 350.0
+   }
+  },
+  {
+   "nombre": "Asesoría Laboral Rios Rosas",
+   "valores": {
+    "2026-11": 95.0,
+    "2026-12": 95.0,
+    "2027-01": 95.0,
+    "2027-02": 95.0,
+    "2027-03": 95.0,
+    "2027-04": 95.0,
+    "2027-05": 95.0,
+    "2027-06": 95.0,
+    "2027-07": 95.0,
+    "2027-08": 95.0,
+    "2027-09": 95.0,
+    "2027-10": 95.0,
+    "2027-11": 95.0,
+    "2027-12": 95.0
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas Ediversa",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Apps informaticas Adobe",
+   "valores": {
+    "2026-11": 65.54,
+    "2026-12": 65.54,
+    "2027-01": 65.54,
+    "2027-02": 65.54,
+    "2027-03": 65.54,
+    "2027-04": 65.54,
+    "2027-05": 65.54,
+    "2027-06": 65.54,
+    "2027-07": 65.54,
+    "2027-08": 65.54,
+    "2027-09": 65.54,
+    "2027-10": 65.54,
+    "2027-11": 65.54,
+    "2027-12": 65.54
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas Google",
+   "valores": {
+    "2026-11": 97.2,
+    "2026-12": 97.2,
+    "2027-01": 97.2,
+    "2027-02": 97.2,
+    "2027-03": 97.2,
+    "2027-04": 97.2,
+    "2027-05": 97.2,
+    "2027-06": 97.2,
+    "2027-07": 97.2,
+    "2027-08": 97.2,
+    "2027-09": 97.2,
+    "2027-10": 97.2,
+    "2027-11": 97.2,
+    "2027-12": 97.2
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas Klavijo",
+   "valores": {
+    "2026-11": 129.62,
+    "2026-12": 129.62,
+    "2027-01": 129.62,
+    "2027-02": 129.62,
+    "2027-03": 129.62,
+    "2027-04": 129.62,
+    "2027-05": 129.62,
+    "2027-06": 129.62,
+    "2027-07": 129.62,
+    "2027-08": 129.62,
+    "2027-09": 129.62,
+    "2027-10": 129.62,
+    "2027-11": 129.62,
+    "2027-12": 129.62
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas Sendcloud",
+   "valores": {
+    "2026-11": 47.16,
+    "2026-12": 61.65,
+    "2027-01": 61.65,
+    "2027-02": 61.65,
+    "2027-03": 61.65,
+    "2027-04": 61.65,
+    "2027-05": 61.65,
+    "2027-06": 61.65,
+    "2027-07": 61.65,
+    "2027-08": 61.65,
+    "2027-09": 61.65,
+    "2027-10": 61.65,
+    "2027-11": 61.65,
+    "2027-12": 61.65
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas Google play almacenamiento drive",
+   "valores": {
+    "2026-11": 1.99,
+    "2026-12": 1.99,
+    "2027-01": 1.99,
+    "2027-02": 1.99,
+    "2027-03": 1.99,
+    "2027-04": 1.99,
+    "2027-05": 1.99,
+    "2027-06": 1.99,
+    "2027-07": 1.99,
+    "2027-08": 1.99,
+    "2027-09": 1.99,
+    "2027-10": 1.99,
+    "2027-11": 1.99,
+    "2027-12": 1.99
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas microsoft",
+   "valores": {
+    "2026-11": 19.12,
+    "2026-12": 19.12,
+    "2027-01": 19.12,
+    "2027-02": 19.12,
+    "2027-03": 19.12,
+    "2027-04": 19.12,
+    "2027-05": 19.12,
+    "2027-06": 19.12,
+    "2027-07": 19.12,
+    "2027-08": 19.12,
+    "2027-09": 19.12,
+    "2027-10": 19.12,
+    "2027-11": 19.12,
+    "2027-12": 19.12
+   }
+  },
+  {
+   "nombre": "PLANETA HUERTO",
+   "valores": {}
+  },
+  {
+   "nombre": "PRIMOR",
+   "valores": {
+    "2026-11": 194.17
+   }
+  },
+  {
+   "nombre": "Geseme",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Apps informaticas shopify",
+   "valores": {
+    "2026-11": 195.29,
+    "2026-12": 191.92,
+    "2027-01": 191.92,
+    "2027-02": 191.92,
+    "2027-03": 191.92,
+    "2027-04": 191.92,
+    "2027-05": 191.92,
+    "2027-06": 191.92,
+    "2027-07": 191.92,
+    "2027-08": 191.92,
+    "2027-09": 191.92,
+    "2027-10": 191.92,
+    "2027-11": 191.92,
+    "2027-12": 191.92
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas CHATGPT",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Apps informaticas CLAUDE",
+   "valores": {
+    "2026-11": 18.0,
+    "2026-12": 18.0,
+    "2027-01": 18.0,
+    "2027-02": 18.0,
+    "2027-03": 18.0,
+    "2027-04": 18.0,
+    "2027-05": 18.0,
+    "2027-06": 18.0,
+    "2027-07": 18.0,
+    "2027-08": 18.0,
+    "2027-09": 18.0,
+    "2027-10": 18.0,
+    "2027-11": 18.0,
+    "2027-12": 18.0
+   }
+  },
+  {
+   "nombre": "Gastos Apps informaticas CAPCUT",
+   "valores": {
+    "2026-11": 29.99,
+    "2026-12": 24.79,
+    "2027-01": 24.79,
+    "2027-02": 24.79,
+    "2027-03": 24.79,
+    "2027-04": 24.79,
+    "2027-05": 24.79,
+    "2027-06": 24.79,
+    "2027-07": 24.79,
+    "2027-08": 24.79,
+    "2027-09": 24.79,
+    "2027-10": 24.79,
+    "2027-11": 24.79,
+    "2027-12": 24.79
+   }
+  },
+  {
+   "nombre": "Gastos Apps Informaticas NANO BANANA",
+   "valores": {}
+  },
+  {
+   "nombre": "Diseños Silvia corcuera",
+   "valores": {}
+  },
+  {
+   "nombre": "Telefonia (Virgin)",
+   "valores": {}
+  },
+  {
+   "nombre": "Telefonia (Vodafone)",
+   "valores": {
+    "2026-11": 41.19,
+    "2026-12": 41.19,
+    "2027-01": 41.19,
+    "2027-02": 41.19,
+    "2027-03": 41.19,
+    "2027-04": 41.19,
+    "2027-05": 41.19,
+    "2027-06": 41.19,
+    "2027-07": 41.19,
+    "2027-08": 41.19,
+    "2027-09": 41.19,
+    "2027-10": 41.19,
+    "2027-11": 41.19,
+    "2027-12": 41.19
+   }
+  },
+  {
+   "nombre": "Marteting dominio y hosting NAMECHEAP",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Informaticos ERP MARANU",
+   "valores": {
+    "2026-11": 296.0,
+    "2026-12": 296.0,
+    "2027-01": 296.0,
+    "2027-02": 296.0,
+    "2027-03": 296.0,
+    "2027-04": 296.0,
+    "2027-05": 296.0,
+    "2027-06": 296.0,
+    "2027-07": 296.0,
+    "2027-08": 296.0,
+    "2027-09": 296.0,
+    "2027-10": 296.0,
+    "2027-11": 296.0,
+    "2027-12": 296.0
+   }
+  },
+  {
+   "nombre": "Gastos Informaticos FORMACION ERP MARANU",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Bancarios COMISONES - INTERESES",
+   "valores": {
+    "2026-11": 65.0,
+    "2026-12": 65.0,
+    "2027-01": 65.0,
+    "2027-02": 65.0,
+    "2027-03": 65.0,
+    "2027-04": 65.0,
+    "2027-05": 65.0,
+    "2027-06": 65.0,
+    "2027-07": 65.0,
+    "2027-08": 65.0,
+    "2027-09": 65.0,
+    "2027-10": 65.0,
+    "2027-11": 65.0,
+    "2027-12": 65.0
+   }
+  },
+  {
+   "nombre": "Profesional Independiente - Proyectos",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Comerciales uber-bolt",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos oficina",
+   "valores": {
+    "2026-11": 20.0,
+    "2026-12": 20.0,
+    "2027-01": 20.0,
+    "2027-02": 20.0,
+    "2027-03": 20.0,
+    "2027-04": 20.0,
+    "2027-05": 20.0,
+    "2027-06": 20.0,
+    "2027-07": 20.0,
+    "2027-08": 20.0,
+    "2027-09": 20.0,
+    "2027-10": 20.0,
+    "2027-11": 20.0,
+    "2027-12": 20.0
+   }
+  },
+  {
+   "nombre": "Equipos informáticos",
+   "valores": {}
+  },
+  {
+   "nombre": "Varios",
+   "valores": {}
+  },
+  {
+   "nombre": "Proveedor Normadat/Darsena",
+   "valores": {
+    "2026-11": 1100.0,
+    "2026-12": 1100.0,
+    "2027-01": 1100.0,
+    "2027-02": 1100.0,
+    "2027-03": 1100.0,
+    "2027-04": 1100.0,
+    "2027-05": 1100.0,
+    "2027-06": 1100.0,
+    "2027-07": 1100.0,
+    "2027-08": 1100.0,
+    "2027-09": 1100.0,
+    "2027-10": 1100.0,
+    "2027-11": 1100.0,
+    "2027-12": 1100.0
+   }
+  },
+  {
+   "nombre": "Gastos Comision Dino Feldman (Comercial)",
+   "valores": {}
+  },
+  {
+   "nombre": "Laura Salvador",
+   "valores": {}
+  },
+  {
+   "nombre": "Abogados Seoane (Proceso embargo)",
+   "valores": {}
+  },
+  {
+   "nombre": "Raquel Marin (Proceso embargo)",
+   "valores": {}
+  },
+  {
+   "nombre": "Yasmina Comisiones Herbolario Navarro",
+   "valores": {}
+  },
+  {
+   "nombre": "Deuda Historica Victor",
+   "valores": {}
+  },
+  {
+   "nombre": "Arrendamiento Oficina",
+   "valores": {}
+  },
+  {
+   "nombre": "Proveedor Yo Te Guardo",
+   "valores": {
+    "2026-11": 900.0
+   }
+  },
+  {
+   "nombre": "Gastos Josep Comisión-Ventas",
+   "valores": {}
+  },
+  {
+   "nombre": "Gastos Alberto Ferrer",
+   "valores": {}
+  },
+  {
+   "nombre": "Proveedor Hispalotrade (Comision Korea)",
+   "valores": {}
+  }
+ ],
+ "previsionExcel": {
+  "2026-11": 109275.85,
+  "2026-12": 96116.23,
+  "2027-01": 110708.0,
+  "2027-02": 110969.0,
+  "2027-03": 121490.0,
+  "2027-04": 126225.0,
+  "2027-05": 131184.0,
+  "2027-06": 136380.0,
+  "2027-07": 141823.0
+ },
+ "stock": {
+  "2701": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2703": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2712": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2709": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2715": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2705": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2704": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "2706": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "NAM": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  },
+  "AMET": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
+  }
+ },
+ "comprasHistoricas": [],
+ "supuestos": {
+  "cajaInicial": 34451.45,
+  "mesCajaInicial": "2026-11",
+  "diasPagoProveedores": 30,
+  "mesesCobertura": 1,
+  "aportaciones": {
+   "2026-11": 20000
+  },
+  "cobrosConocidos": {
+   "2026-11": 21595.39,
+   "2026-12": 21963.46,
+   "2027-01": 1916.64
+  },
+  "pagosConocidos": {
+   "2026-11": 87384.35
+  },
+  "notas": "Importes sin IVA. Cobros/pagos conocidos de nov-26: facturas emitidas pendientes y pagos de compras y deudas de estructura según el Excel."
+ }
+}

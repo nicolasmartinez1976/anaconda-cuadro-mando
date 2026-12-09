@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anaconda · Cuadro de mando</title>
+<link rel="stylesheet" href="styles.css">
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="marca">
+    <span class="logo">A</span>
+    <div>
+      <div class="titulo">Anaconda Foods</div>
+      <div class="sub">Cuadro de mando integral</div>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-v="resumen" class="on">Resumen</button>
+    <button data-v="pyg">Cuenta de resultados</button>
+    <button data-v="canales">Canales y SKU</button>
+    <button data-v="objetivos">Objetivos de venta</button>
+    <button data-v="costes">Productos y costes</button>
+    <button data-v="compras">Compras y stock</button>
+    <button data-v="caja">Caja</button>
+    <button data-v="estructura">Estructura</button>
+    <button data-v="reales">Datos reales</button>
+  </nav>
+  <div class="acciones">
+    <select id="selAnio" title="Periodo"></select>
+    <span id="estadoGuardado" class="estado">Sin cambios</span>
+    <button id="btnGuardar" class="prim" disabled>Guardar</button>
+    <button id="btnMas" class="sec" title="Más opciones">⋯</button>
+    <div id="menuMas" class="menu oculto">
+      <button data-a="excel">Exportar a Excel</button>
+      <button data-a="json">Descargar copia (JSON)</button>
+      <button data-a="importar">Restaurar copia (JSON)</button>
+      <button data-a="historial">Versiones guardadas</button>
+      <button data-a="semilla">Volver a los datos del Excel original</button>
+    </div>
+    <input type="file" id="fileJson" accept=".json" hidden>
+  </div>
+</header>
+<main id="vista"><div class="cargando">Cargando datos…</div></main>
+<div id="modal" class="modal oculto"><div class="caja-modal" id="modalCuerpo"></div></div>
+<script src="app.js"></script>
+</body>
+</html>

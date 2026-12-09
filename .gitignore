@@ -1,0 +1,4 @@
+node_modules/
+.netlify/
+*.xlsx
+.DS_Store
