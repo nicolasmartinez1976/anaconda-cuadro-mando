@@ -819,7 +819,8 @@ function modalSku(s0) {
     <label>Código<input id="mId" value="${esc(s.id)}" ${nuevo ? "" : "disabled"}></label>
     <label>Nombre<input id="mNom" value="${esc(s.nombre)}"></label>
     <label>Familia<input id="mFam" list="lFam" value="${esc(s.familia)}"><datalist id="lFam">${M.familias.map((f) => `<option value="${esc(f)}">`).join("")}</datalist></label>
-    <label>Unidades por caja<input id="mUdc" value="${s.udsCaja}"></label>
+    <label>Bolsas por caja<input id="mUdc" value="${s.udsCaja}"></label>
+    <label>Cajas por pallet<input id="mCpp" value="${s.cajasPallet || ""}"></label>
     <h4>Coste unitario puesto en almacén (€)</h4>
     ${Object.entries(CONCEPTOS).map(([c, n]) => `<label>${n}<input data-coste="${c}" value="${nf3.format(s.costes[c] || 0)}"></label>`).join("")}
     <h4>Precio de venta por canal (€/ud, sin IVA)</h4>
@@ -831,12 +832,13 @@ function modalSku(s0) {
     const id = $("#mId").value.trim();
     if (!id) return alert("Pon un código.");
     if (nuevo && sku(id)) return alert("Ya existe un SKU con ese código.");
-    s.id = id; s.nombre = $("#mNom").value.trim() || id; s.familia = $("#mFam").value.trim() || "Otros"; s.udsCaja = leerNum($("#mUdc").value) || 1;
+    s.id = id; s.nombre = $("#mNom").value.trim() || id; s.familia = $("#mFam").value.trim() || "Otros"; s.udsCaja = leerNum($("#mUdc").value) || 1; s.cajasPallet = leerNum($("#mCpp").value);
     $$("[data-coste]").forEach((i) => (s.costes[i.dataset.coste] = leerNum(i.value)));
     $$("[data-precio]").forEach((i) => (s.precios[i.dataset.precio] = leerNum(i.value)));
     s.pvp = leerNum($("#mPvp").value);
     if (!M.familias.includes(s.familia)) M.familias.push(s.familia);
     if (nuevo) { M.skus.push(s); M.stock[s.id] = { producto: 0, film: 0, cajas: 0 }; }
+    sincronizarStock(s.id);
     cerrarModal(); cambio();
   };
 }
@@ -851,7 +853,8 @@ function vCostes() {
       const s = sku(sid);
       if (campo === "costes" || campo === "precios") s[campo][sub] = leerNum(i.value);
       else if (campo === "activo") s.activo = i.checked;
-      else if (campo === "udsCaja") s.udsCaja = leerNum(i.value) || 1;
+      else if (campo === "udsCaja") { s.udsCaja = leerNum(i.value) || 1; sincronizarStock(sid); }
+      else if (campo === "cajasPallet") { s.cajasPallet = leerNum(i.value); sincronizarStock(sid); }
       else s[campo] = i.value;
       cambio();
     }));
@@ -868,10 +871,10 @@ function vCostes() {
   let h = `<h2>Productos y costes</h2>
   <p class="intro">Coste unitario de cada SKU puesto en almacén, separado en material, logística (proveedor → almacén), film y caja. El margen bruto es venta menos coste total; el margen neto resta además los gastos del canal (portes de envío, marketing y otros).</p>
   <div class="barra"><span class="sep"></span><button class="prim" id="btnSku2">+ Nuevo SKU</button></div>
-  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Activo</th><th>Familia</th><th>Uds/caja</th>${Object.values(CONCEPTOS).map((n) => `<th>${n}</th>`).join("")}<th class="anual">Coste total</th><th>Margen bruto medio</th><th></th></tr></thead><tbody>`;
+  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Activo</th><th>Familia</th><th>Bolsas/caja</th><th>Cajas/pallet</th>${Object.values(CONCEPTOS).map((n) => `<th>${n}</th>`).join("")}<th class="anual">Coste total</th><th>Margen bruto medio</th><th></th></tr></thead><tbody>`;
   for (const s of M.skus) {
     const ct = costeTotal(s);
-    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input type="checkbox" data-c="${s.id}.activo" ${s.activo !== false ? "checked" : ""} style="width:auto"></td><td>${esc(s.familia)}</td><td><input data-c="${s.id}.udsCaja" value="${s.udsCaja}" style="width:50px"></td>
+    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input type="checkbox" data-c="${s.id}.activo" ${s.activo !== false ? "checked" : ""} style="width:auto"></td><td>${esc(s.familia)}</td><td><input data-c="${s.id}.udsCaja" value="${s.udsCaja}" style="width:50px"></td><td><input data-c="${s.id}.cajasPallet" value="${s.cajasPallet || ""}" style="width:50px" placeholder="?"></td>
     ${Object.keys(CONCEPTOS).map((c) => `<td><input data-c="${s.id}.costes.${c}" value="${nf3.format(s.costes[c] || 0)}" style="width:64px"></td>`).join("")}
     <td class="anual">${nf3.format(ct)}</td>
     <td>${(() => { const ps = M.canales.map((c) => +s.precios[c.id] || 0).filter((x) => x); if (!ps.length) return "–"; const pm = ps.reduce((a, b) => a + b, 0) / ps.length; return pctS((pm - ct) / pm); })()}</td>
@@ -938,7 +941,17 @@ function mesesHorizonte() {
   let ult = -1; prev.forEach((m, i) => { if (R.meses[m].ventas > 0) ult = i; });
   return prev.slice(0, ult + 1);
 }
-const valorStock = (s) => { const st = M.stock[s.id] || {}; return (st.producto || 0) * ((+s.costes.material || 0) + (+s.costes.logistica || 0)) + (st.film || 0) * (+s.costes.film || 0) + (st.cajas || 0) * (+s.costes.caja || 0) * (+s.udsCaja || 1); };
+// Stock por SKU: producto terminado en pallets + cajas + bolsas sueltas, y embalaje sin usar
+// (cajas sin armar y film). st.producto (total de bolsas) se mantiene para el cálculo de compras.
+const bolsasPallet = (s) => (+s.udsCaja || 0) * (+s.cajasPallet || 0);
+function sincronizarStock(sid) {
+  const s = sku(sid), st = (M.stock[sid] ||= {});
+  if (!s) return;
+  st.producto = (+st.pallets || 0) * bolsasPallet(s) + (+st.cajasPT || 0) * (+s.udsCaja || 1) + (+st.bolsasPT || 0);
+}
+const valorPT = (s) => (+M.stock[s.id]?.producto || 0) * costeTotal(s);   // bolsa terminada = material + logística + film + caja
+const valorEmbalaje = (s) => { const st = M.stock[s.id] || {}; return (+st.film || 0) * (+s.costes.film || 0) + (+st.cajas || 0) * (+s.costes.caja || 0) * (+s.udsCaja || 1); };
+const valorStock = (s) => valorPT(s) + valorEmbalaje(s);
 const nf1d = (v) => (v == null || !isFinite(v) ? "–" : v.toFixed(1).replace(".", ","));
 
 function vCompras() {
@@ -948,7 +961,8 @@ function vCompras() {
   const valTot = skusAct.reduce((a, s) => a + valorStock(s), 0);
   posPintado.compras = () => {
     $$("#fSubCompras button").forEach((b) => (b.onclick = () => { subCompras = b.dataset.c; pintar(); }));
-    $$("input[data-st]").forEach((i) => i.addEventListener("change", () => { const [sid, c] = i.dataset.st.split("."); (M.stock[sid] ||= { producto: 0, film: 0, cajas: 0 })[c] = leerNum(i.value); cambio(); }));
+    $$("input[data-st]").forEach((i) => i.addEventListener("change", () => { const [sid, c] = i.dataset.st.split("."); (M.stock[sid] ||= {})[c] = leerNum(i.value); sincronizarStock(sid); cambio(); }));
+    $$("input[data-skuemb]").forEach((i) => i.addEventListener("change", () => { const [sid, c] = i.dataset.skuemb.split("."); const s = sku(sid); s[c] = leerNum(i.value) || (c === "udsCaja" ? 1 : 0); sincronizarStock(sid); cambio(); }));
     $("#cob")?.addEventListener("change", (e) => { M.supuestos.mesesCobertura = leerNum(e.target.value); cambio(); });
     $("#fStock")?.addEventListener("change", (e) => { M.supuestos.fechaStock = e.target.value; marcar(true); });
   };
@@ -975,13 +989,13 @@ function vPlanCompras(meses, totHor) {
     ${kpi("Media mensual", k(totHor / meses.length), `Producto ${k(sumC("producto"))} · Logística ${k(sumC("logistica"))} · Film ${k(sumC("film"))} · Cajas ${k(sumC("cajas"))}`)}
   </div>
   <div class="grid" style="margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)"><div class="card"><h3>Compras previstas por mes</h3><div class="chart-box"><canvas id="chCompras"></canvas></div></div>
-  <div class="card"><h3>Resumen por SKU</h3><div class="tabla-wrap" style="max-height:320px"><table class="t" style="width:100%"><thead><tr><th>SKU</th><th>Uds a comprar</th><th>Importe €</th><th>% total</th><th>1ª compra</th></tr></thead><tbody>`;
+  <div class="card"><h3>Resumen por SKU</h3><div class="tabla-wrap" style="max-height:320px"><table class="t" style="width:100%"><thead><tr><th>SKU</th><th>Uds a comprar</th><th>Pallets</th><th>Importe €</th><th>% total</th><th>1ª compra</th></tr></thead><tbody>`;
   const filas = Object.entries(R.compras.skus).map(([sid, f]) => {
     const uds = meses.reduce((a, m) => a + (f[m]?.uds || 0), 0), eur = meses.reduce((a, m) => a + (f[m]?.total || 0), 0);
     return { s: sku(sid), uds, eur, primera: meses.find((m) => (f[m]?.total || 0) > 0) };
   }).filter((x) => x.eur > 0 || x.uds > 0).sort((x, y) => y.eur - x.eur);
-  for (const x of filas) h += `<tr><td>${skuEt(x.s, `${esc(x.s.id)} · ${esc(x.s.nombre)}`)}</td><td>${num(x.uds)}</td><td>${num(x.eur)}</td><td>${pctS(totHor ? x.eur / totHor : null)}</td><td>${x.primera ? etMes(x.primera) : "–"}</td></tr>`;
-  h += `<tr class="tot"><td>Total</td><td>${num(filas.reduce((a, x) => a + x.uds, 0))}</td><td>${num(totHor)}</td><td>100 %</td><td></td></tr></tbody></table></div></div></div>`;
+  for (const x of filas) h += `<tr><td>${skuEt(x.s, `${esc(x.s.id)} · ${esc(x.s.nombre)}`)}</td><td>${num(x.uds)}</td><td>${bolsasPallet(x.s) ? nf1d(x.uds / bolsasPallet(x.s)) : "–"}</td><td>${num(x.eur)}</td><td>${pctS(totHor ? x.eur / totHor : null)}</td><td>${x.primera ? etMes(x.primera) : "–"}</td></tr>`;
+  h += `<tr class="tot"><td>Total</td><td>${num(filas.reduce((a, x) => a + x.uds, 0))}</td><td>${nf1d(filas.reduce((a, x) => a + (bolsasPallet(x.s) ? x.uds / bolsasPallet(x.s) : 0), 0))}</td><td>${num(totHor)}</td><td>100 %</td><td></td></tr></tbody></table></div></div></div>`;
   posPintado.compras = ((prev) => () => {
     prev();
     const ds = [["producto", "Producto", COLORES[0]], ["logistica", "Logística", COLORES[1]], ["film", "Film", COLORES[2]], ["cajas", "Cajas", COLORES[3]]].map(([c, n, col]) => ({ label: n, data: meses.map((m) => R.compras.meses[m]?.[c] || 0), backgroundColor: col, stack: "c", borderRadius: 3 }));
@@ -996,6 +1010,7 @@ function vPlanCompras(meses, totHor) {
     h += lin("Compra producto (uds)", (e) => e.uds);
     h += lin("Compra film (bolsas)", (e) => e.film);
     h += lin("Compra cajas", (e) => e.cajas);
+    if (bolsasPallet(s)) h += lin("Equivale a pallets", (e) => e.uds / bolsasPallet(s), nf1d);
     h += lin("Importe compra €", (e) => e.total, num, "");
   }
   h += `<tr class="tot"><td>Total compras €</td>${meses.map((m) => `<td>${num(R.compras.meses[m]?.total)}</td>`).join("")}<td class="anual">${num(totHor)}</td></tr></tbody></table></div>
@@ -1006,25 +1021,34 @@ function vPlanCompras(meses, totHor) {
 function vStock(skusAct, valTot) {
   // Rotación con la demanda prevista de los próximos 12 meses (a coste puesto en almacén).
   const p12 = M.meses.filter((m) => !esReal(m)).slice(0, 12);
-  let h = `<p class="intro">Stock actual por SKU y su rotación. La rotación compara el consumo previsto de los próximos 12 meses (${p12.length ? etMes(p12[0]) + " – " + etMes(p12[p12.length - 1]) : "–"}) con el stock de producto: veces que se renueva al año y días que cubre. El stock se aplica al primer mes de previsión.</p>
-  <div class="barra"><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label></div>
-  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Producto (uds)</th><th>Film (bolsas)</th><th>Cajas</th><th>Valor €</th><th class="anual">Consumo 12 m (uds)</th><th class="anual">Consumo medio/mes</th><th class="anual">Rotación (veces/año)</th><th class="anual">Cobertura (días)</th></tr></thead><tbody>`;
-  let tCons = 0, tCosteCons = 0, tValProd = 0;
+  const inp = (sid, c, v, w = 64) => `<input data-st="${sid}.${c}" value="${v ? nf0.format(v) : ""}" style="width:${w}px">`;
+  const sinPallet = skusAct.filter((s) => !(+s.cajasPallet > 0)).length;
+  let h = `<p class="intro">Stock actual por SKU en unidades y en euros. El producto terminado se cuenta en pallets, cajas y bolsas sueltas, y se pasa a bolsas con las bolsas por caja y las cajas por pallet de cada SKU. Aparte va el embalaje sin usar: cajas sin armar y film. Se valora con los costes de la pestaña «Costes»: la bolsa terminada a coste completo (material, logística, film y caja), la caja sin armar a coste de caja y el film a coste de film. La rotación compara el consumo previsto de los próximos 12 meses (${p12.length ? etMes(p12[0]) + " – " + etMes(p12[p12.length - 1]) : "–"}) con el stock de producto terminado.</p>
+  <div class="barra"><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label>${sinPallet ? `<span class="chip bad">${sinPallet} SKU sin cajas por pallet</span>` : ""}</div>
+  <div class="tabla-wrap" style="max-height:none"><table class="t stock"><thead>
+  <tr class="grupo-cab"><th></th><th colspan="2" class="gc">Formato</th><th colspan="5" class="gc">Producto terminado</th><th colspan="3" class="gc">Embalaje sin usar</th><th class="gc"></th><th colspan="4" class="gc anual">Rotación</th></tr>
+  <tr><th>SKU</th><th>Bolsas/caja</th><th>Cajas/pallet</th><th>Pallets</th><th>Cajas</th><th>Bolsas sueltas</th><th>Total bolsas</th><th>Valor €</th><th>Cajas sin armar</th><th>Film (bolsas)</th><th>Valor €</th><th>Valor total €</th><th class="anual">Consumo 12 m (uds)</th><th class="anual">Consumo medio/mes</th><th class="anual">Rotación (veces/año)</th><th class="anual">Cobertura (días)</th></tr></thead><tbody>`;
+  let tCons = 0, tCosteCons = 0, tValPT = 0, tPal = 0, tCaj = 0, tBol = 0, tUds = 0, tCV = 0, tFilm = 0, tEmb = 0;
   for (const s of skusAct) {
     const st = M.stock[s.id] || {};
     const cons = p12.reduce((a, m) => a + (R.meses[m].skus[s.id]?.uds || 0), 0);
-    const cu = (+s.costes.material || 0) + (+s.costes.logistica || 0);
-    const sp = +st.producto || 0;
-    tCons += cons; tCosteCons += cons * cu; tValProd += sp * cu;
+    const sp = +st.producto || 0, vpt = valorPT(s), vem = valorEmbalaje(s);
+    tCons += cons; tCosteCons += cons * costeTotal(s); tValPT += vpt; tEmb += vem;
+    tPal += +st.pallets || 0; tCaj += +st.cajasPT || 0; tBol += +st.bolsasPT || 0; tUds += sp; tCV += +st.cajas || 0; tFilm += +st.film || 0;
     const rot = sp > 0 && cons > 0 ? cons / sp : null;
     const dias = cons > 0 ? sp / (cons / 365) : null;
     const clase = dias == null ? "" : dias < 30 ? "neg" : dias > 180 ? "aviso" : "";
-    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input data-st="${s.id}.producto" value="${st.producto ? nf0.format(st.producto) : ""}"></td><td><input data-st="${s.id}.film" value="${st.film ? nf0.format(st.film) : ""}"></td><td><input data-st="${s.id}.cajas" value="${st.cajas ? nf0.format(st.cajas) : ""}"></td><td>${num(valorStock(s))}</td>
+    const pal = bolsasPallet(s);
+    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td>
+      <td><input data-skuemb="${s.id}.udsCaja" value="${s.udsCaja || ""}" style="width:46px"></td><td><input data-skuemb="${s.id}.cajasPallet" value="${s.cajasPallet || ""}" style="width:52px" placeholder="?"></td>
+      <td>${inp(s.id, "pallets", st.pallets, 52)}</td><td>${inp(s.id, "cajasPT", st.cajasPT)}</td><td>${inp(s.id, "bolsasPT", st.bolsasPT)}</td>
+      <td title="${pal ? nf0.format(pal) + " bolsas por pallet" : "Falta cajas por pallet"}"><b>${num(sp)}</b></td><td>${num(vpt)}</td>
+      <td>${inp(s.id, "cajas", st.cajas)}</td><td>${inp(s.id, "film", st.film, 72)}</td><td>${num(vem)}</td><td><b>${num(vpt + vem)}</b></td>
       <td class="anual">${num(cons)}</td><td class="anual">${num(cons / 12)}</td><td class="anual">${nf1d(rot)}</td><td class="anual ${clase}">${sp ? (dias == null ? "sin consumo" : num(dias)) : cons > 0 ? "sin stock" : "–"}</td></tr>`;
   }
-  const rotT = tValProd > 0 && tCosteCons > 0 ? tCosteCons / tValProd : null;
-  h += `<tr class="tot"><td>Total</td><td></td><td></td><td></td><td>${num(valTot)}</td><td class="anual">${num(tCons)}</td><td class="anual">${num(tCons / 12)}</td><td class="anual">${nf1d(rotT)}</td><td class="anual">${rotT ? num(365 / rotT) : "–"}</td></tr></tbody></table></div>
-  <p class="nota">Rotación = consumo previsto de 12 meses ÷ stock de producto (en el total, a coste puesto en almacén). Cobertura en días = stock ÷ consumo diario previsto. En rojo, menos de 30 días; en ámbar, más de 180.</p>`;
+  const rotT = tValPT > 0 && tCosteCons > 0 ? tCosteCons / tValPT : null;
+  h += `<tr class="tot"><td>Total</td><td></td><td></td><td>${num(tPal)}</td><td>${num(tCaj)}</td><td>${num(tBol)}</td><td>${num(tUds)}</td><td>${num(tValPT)}</td><td>${num(tCV)}</td><td>${num(tFilm)}</td><td>${num(tEmb)}</td><td>${num(valTot)}</td><td class="anual">${num(tCons)}</td><td class="anual">${num(tCons / 12)}</td><td class="anual">${nf1d(rotT)}</td><td class="anual">${rotT ? num(365 / rotT) : "–"}</td></tr></tbody></table></div>
+  <p class="nota">Total bolsas = pallets × cajas/pallet × bolsas/caja + cajas × bolsas/caja + bolsas sueltas. Las compras previstas descuentan el producto terminado y consumen antes el film y las cajas sin armar. Rotación = consumo previsto de 12 meses ÷ stock de producto terminado (en el total, a coste). Cobertura en días = stock ÷ consumo diario previsto; en rojo, menos de 30 días; en ámbar, más de 180.</p>`;
   return h;
 }
 
@@ -1157,7 +1181,7 @@ function exportarExcel() {
   const obj = [["Canal", "Cliente", "SKU", "Producto", "Precio", ...pm]];
   for (const [clave, serie] of Object.entries(M.objetivosEur)) { const [cid, cli, sid] = clave.split("|"); const s = sku(sid); if (!s) continue; obj.push([canal(cid)?.nombre, cli, sid, s.nombre, s.precios[cid] || 0, ...pm.map((m) => serie[m] || 0)]); }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(obj), "Objetivos (€)");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["SKU", "Nombre", "Familia", "Uds/caja", "Material", "Logística", "Film", "Caja", "Coste total", ...M.canales.map((c) => "Precio " + c.nombre)], ...M.skus.map((s) => [s.id, s.nombre, s.familia, s.udsCaja, s.costes.material, s.costes.logistica, s.costes.film, s.costes.caja, costeTotal(s), ...M.canales.map((c) => s.precios[c.id] || 0)])]), "Productos y costes");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["SKU", "Nombre", "Familia", "Bolsas/caja", "Cajas/pallet", "Material", "Logística", "Film", "Caja", "Coste total", ...M.canales.map((c) => "Precio " + c.nombre)], ...M.skus.map((s) => [s.id, s.nombre, s.familia, s.udsCaja, s.cajasPallet || 0, s.costes.material, s.costes.logistica, s.costes.film, s.costes.caja, costeTotal(s), ...M.canales.map((c) => s.precios[c.id] || 0)])]), "Productos y costes");
   const cm = Object.keys(R.caja);
   const cj = [["Concepto", ...cm.map(etMes)], ...[["Saldo inicial", "inicial"], ["Entradas", "entradas"], ["Salidas", "salidas"], ["Ajustes", "ajustes"], ["Saldo final", "final"]].map(([n, c]) => [n, ...cm.map((m) => Math.round(R.caja[m][c]))])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cj), "Caja");
@@ -1208,10 +1232,14 @@ const AJUSTES = [
   }],
 ];
 let ajustesNuevos = false;
+AJUSTES.push(["2026-12-stock-pallets", () => {
+  for (const [sid, st] of Object.entries(M.stock)) if (+st.producto && st.pallets == null && st.cajasPT == null && st.bolsasPT == null) st.bolsasPT = +st.producto;
+}]);
 function aplicarAjustes() {
   M.ajustes ||= [];
   M.stock ||= {};
   for (const [id, fn] of AJUSTES) if (!M.ajustes.includes(id)) { fn(); M.ajustes.push(id); ajustesNuevos = true; }
+  for (const [sid, st] of Object.entries(M.stock)) if (st.pallets != null || st.cajasPT != null || st.bolsasPT != null) sincronizarStock(sid);
 }
 
 async function iniciar() {

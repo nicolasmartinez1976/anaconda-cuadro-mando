@@ -206,3 +206,6 @@ body.con-ampliado::after { content: ""; position: fixed; inset: 0; background: r
 .seg button:nth-child(1) { margin-left: 8px; border-radius: 8px 0 0 8px; }
 .seg button:last-child { border-radius: 0 8px 8px 0; }
 .seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; position: relative; }
+table.t.stock tr.grupo-cab th { position: static; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border-bottom: 0; padding-bottom: 0; }
+table.t.stock th.gc { border-left: 1px solid var(--line); }
+table.t.stock input { text-align: right; }
