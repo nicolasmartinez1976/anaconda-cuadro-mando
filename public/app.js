@@ -253,7 +253,9 @@ const posPintado = {};
 // ---------------------------------------------------------------- plegar y ampliar
 // Todas las tarjetas y tablas se pueden plegar o ampliar a pantalla completa; las filas de
 // agrupación de las tablas se pliegan con un clic. El estado se mantiene al recalcular.
-const plegados = new Set();
+const plegados = new Set();   // tarjetas plegadas
+const abiertos = new Set();   // filas de agrupación desplegadas (por defecto todo plegado)
+let ultimoPrefijo = null;
 let ampliado = null;
 const prefijo = () => `${vista}|${vista === "objetivos" ? filtroCanal : vista === "compras" ? subCompras : ""}`;
 const esCabecera = (tr) => tr.classList.contains("sec") || tr.classList.contains("cli");
@@ -269,6 +271,7 @@ function filasDeGrupo(tr) {
 }
 function decorar() {
   const pre = prefijo();
+  if (pre !== ultimoPrefijo) { abiertos.clear(); ultimoPrefijo = pre; } // cada vista se abre plegada
   // tarjetas con título
   $$("#vista .card").forEach((card) => {
     const h3 = card.querySelector(":scope > h3");
@@ -293,12 +296,12 @@ function decorar() {
     wrap.dataset.clave = key;
     const cabs = wrap.querySelector("table.sin-grupos") ? [] : [...wrap.querySelectorAll("tbody > tr")].filter((tr) => filasDeGrupo(tr).length);
     cabs.forEach((tr) => {
-      const rk = `${key}|${tr.rowIndex}|${tr.cells[0].textContent.trim()}|${tr.cells[1]?.textContent.trim() || ""}`;
+      const rk = `${key}|${tr.rowIndex}|${tr.cells[0].textContent.trim()}|${tr.querySelector("td.g2")?.textContent.trim() || ""}`;
       tr.classList.add("grupo");
       tr._rk = rk;
       tr.cells[0].addEventListener("click", (e) => {
         if (e.target.closest("button, input, a")) return;
-        plegados.has(rk) ? plegados.delete(rk) : plegados.add(rk);
+        abiertos.has(rk) ? abiertos.delete(rk) : abiertos.add(rk);
         aplicarTodo(cabs);
       });
     });
@@ -309,15 +312,15 @@ function decorar() {
     herr.className = "herr-tabla";
     herr.innerHTML = (cabs.length ? `<button class="sec peq" data-todo="plegar">Plegar todo</button><button class="sec peq" data-todo="desplegar">Desplegar todo</button>` : "") + `<button class="sec peq" data-amp>⤢ Ampliar</button>`;
     wrap.before(herr);
-    herr.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = () => { cabs.forEach((tr) => (b.dataset.todo === "plegar" ? plegados.add(tr._rk) : plegados.delete(tr._rk))); aplicarTodo(cabs); }));
+    herr.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = () => { cabs.forEach((tr) => (b.dataset.todo === "plegar" ? abiertos.delete(tr._rk) : abiertos.add(tr._rk))); aplicarTodo(cabs); }));
     herr.querySelector("[data-amp]").onclick = () => alternarAmpliado(wrap, key);
   });
   if (ampliado) { const el = $(`#vista [data-clave="${CSS.escape(ampliado)}"]`); if (el) ponerAmpliado(el); else quitarAmpliado(); }
 }
 function aplicarTodo(cabs) {
-  cabs.forEach((tr) => tr.classList.toggle("cerrado", plegados.has(tr._rk)));
+  cabs.forEach((tr) => tr.classList.toggle("cerrado", !abiertos.has(tr._rk)));
   const todas = new Set(cabs.flatMap((tr) => filasDeGrupo(tr)));
-  todas.forEach((x) => x.classList.toggle("oculta", (x.dataset.ocultaPor || "").split(",").some((o) => plegados.has(o))));
+  todas.forEach((x) => x.classList.toggle("oculta", (x.dataset.ocultaPor || "").split(",").some((o) => o && !abiertos.has(o))));
 }
 function ponerAmpliado(el) {
   $$(".ampliado").forEach((x) => x.classList.remove("ampliado"));

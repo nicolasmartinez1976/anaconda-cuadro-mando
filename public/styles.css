@@ -189,7 +189,7 @@ table.t tbody tr:not(.sec):not(.cli):not(.tot):hover > td.prev { background-colo
 .ico:hover { border-color: var(--line); color: var(--ink); background: var(--surface); }
 .herr-tabla { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 6px; }
 table.t tr.grupo > td:first-child { cursor: pointer; }
-table.t tr.grupo > td:first-child::before { content: "▾"; display: inline-block; width: 14px; font-size: 10px; color: var(--ink-3); transition: transform .15s; }
+table.t tr.grupo > td:first-child::before { content: "▾"; display: inline-block; width: 14px; text-align: center; vertical-align: middle; font-size: 10px; color: var(--ink-3); transition: transform .15s; }
 table.t tr.grupo.cerrado > td:first-child::before { transform: rotate(-90deg); }
 table.t tr.oculta { display: none; }
 body.con-ampliado { overflow: hidden; }
