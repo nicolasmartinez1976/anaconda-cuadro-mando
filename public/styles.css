@@ -168,3 +168,11 @@ table.t td.g2 .thumb, table.t td .thumb { margin-top: -3px; margin-bottom: -3px;
 .prod .d { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .seccion-t { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 10px; }
 .seccion-t h3 { margin: 0; font-size: 15px; color: var(--accent); }
+
+/* ---- Filas alternas (una blanca, una suave) y resalte al pasar el ratón ---- */
+table.t tbody tr:nth-child(even):not(.sec):not(.cli):not(.tot) > td { background-color: #f9f5ee; }
+table.t tbody tr:nth-child(even):not(.sec):not(.cli):not(.tot) > td.prev { background-color: #eaf1f9; }
+table.t tbody tr:nth-child(even):not(.sec):not(.cli):not(.tot) > td.real { background-color: #f1eee7; }
+table.t tbody tr:nth-child(even):not(.sec):not(.cli):not(.tot) > td.anual { background-color: #efeae1; }
+table.t tbody tr:not(.sec):not(.cli):not(.tot):hover > td { background-color: #f3e9dc; }
+table.t tbody tr:not(.sec):not(.cli):not(.tot):hover > td.prev { background-color: #e1eaf6; }
