@@ -750,22 +750,57 @@ function recalcularDesdeHistoricos() {
   alert("Costes actualizados:\n" + cambios.join("\n"));
 }
 
+let subCompras = "compras";
+// Meses de previsión con venta prevista: de primer mes previsto al último con objetivos.
+function mesesHorizonte() {
+  const prev = M.meses.filter((m) => !esReal(m));
+  let ult = -1; prev.forEach((m, i) => { if (R.meses[m].ventas > 0) ult = i; });
+  return prev.slice(0, ult + 1);
+}
+const valorStock = (s) => { const st = M.stock[s.id] || {}; return (st.producto || 0) * ((+s.costes.material || 0) + (+s.costes.logistica || 0)) + (st.film || 0) * (+s.costes.film || 0) + (st.cajas || 0) * (+s.costes.caja || 0) * (+s.udsCaja || 1); };
+const nf1d = (v) => (v == null || !isFinite(v) ? "–" : v.toFixed(1).replace(".", ","));
+
 function vCompras() {
-  const meses = mesesPeriodo().filter((m) => !esReal(m));
+  const hor = mesesHorizonte();
+  const totHor = hor.reduce((a, m) => a + (R.compras.meses[m]?.total || 0), 0);
+  const skusAct = M.skus.filter((s) => s.activo !== false);
+  const valTot = skusAct.reduce((a, s) => a + valorStock(s), 0);
   posPintado.compras = () => {
+    $$("#fSubCompras button").forEach((b) => (b.onclick = () => { subCompras = b.dataset.c; pintar(); }));
     $$("input[data-st]").forEach((i) => i.addEventListener("change", () => { const [sid, c] = i.dataset.st.split("."); (M.stock[sid] ||= { producto: 0, film: 0, cajas: 0 })[c] = leerNum(i.value); cambio(); }));
-    $("#cob").onchange = (e) => { M.supuestos.mesesCobertura = leerNum(e.target.value); cambio(); };
-    $("#fStock").onchange = (e) => { M.supuestos.fechaStock = e.target.value; marcar(true); };
+    $("#cob")?.addEventListener("change", (e) => { M.supuestos.mesesCobertura = leerNum(e.target.value); cambio(); });
+    $("#fStock")?.addEventListener("change", (e) => { M.supuestos.fechaStock = e.target.value; marcar(true); });
   };
   let h = `<h2>Compras y stock</h2>
-  <p class="intro">Compras que hay que hacer cada mes para servir los objetivos de venta y dejar cubiertos los meses de cobertura elegidos, descontando el stock actual. Se calcula por SKU y por componente: producto (con su logística hasta el almacén), film y cajas.</p>
-  <div class="barra"><label>Meses de cobertura de stock <input id="cob" type="number" min="0" max="6" value="${M.supuestos.mesesCobertura}"></label><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label><span class="mini">El stock se aplica al primer mes de previsión (${etMes(M.meses.find((m) => !esReal(m)))}).</span></div>
-  <div class="grid g2"><div class="card"><h3>Stock actual</h3><table class="t" style="width:100%"><thead><tr><th>SKU</th><th>Producto (uds)</th><th>Film (bolsas)</th><th>Cajas</th><th>Valor €</th></tr></thead><tbody>
-  ${M.skus.filter((s) => s.activo !== false).map((s) => { const st = M.stock[s.id] || {}; const val = (st.producto || 0) * ((+s.costes.material || 0) + (+s.costes.logistica || 0)) + (st.film || 0) * (+s.costes.film || 0) + (st.cajas || 0) * (+s.costes.caja || 0) * (+s.udsCaja || 1);
-    return `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input data-st="${s.id}.producto" value="${st.producto ? nf0.format(st.producto) : ""}"></td><td><input data-st="${s.id}.film" value="${st.film ? nf0.format(st.film) : ""}"></td><td><input data-st="${s.id}.cajas" value="${st.cajas ? nf0.format(st.cajas) : ""}"></td><td>${num(val)}</td></tr>`; }).join("")}
-  </tbody></table></div>
-  <div class="card"><h3>Compras previstas por mes</h3><div class="chart-box"><canvas id="chCompras"></canvas></div></div></div>`;
-  if (!meses.length) return h + `<p class="nota">El periodo elegido no tiene meses de previsión.</p>`;
+  <div class="canal-tabs" id="fSubCompras">
+    <button data-c="compras" class="${subCompras === "compras" ? "on" : ""}">Compras<span>${k(totHor)} en ${hor.length} meses</span></button>
+    <button data-c="stock" class="${subCompras === "stock" ? "on" : ""}">Stock<span>${k(valTot)} en almacén</span></button>
+  </div>`;
+  return h + (subCompras === "stock" ? vStock(skusAct, valTot) : vPlanCompras(hor, totHor));
+}
+
+function vPlanCompras(meses, totHor) {
+  let h = `<p class="intro">Compras que hay que hacer cada mes para servir los objetivos de venta y dejar cubiertos los meses de cobertura elegidos, descontando el stock actual. El plan abarca todos los meses con previsión de ventas (${meses.length ? etMes(meses[0]) + " – " + etMes(meses[meses.length - 1]) : "ninguno"}), sin depender del año elegido arriba.</p>
+  <div class="barra"><label>Meses de cobertura de stock <input id="cob" type="number" min="0" max="6" value="${M.supuestos.mesesCobertura}"></label></div>`;
+  if (!meses.length) return h + `<p class="nota">No hay objetivos de venta en los meses de previsión.</p>`;
+  const sumC = (c) => meses.reduce((a, m) => a + (R.compras.meses[m]?.[c] || 0), 0);
+  const m1 = meses[0], c1 = R.compras.meses[m1]?.total || 0;
+  const pico = meses.reduce((a, m) => ((R.compras.meses[m]?.total || 0) > (R.compras.meses[a]?.total || 0) ? m : a), meses[0]);
+  const ventasHor = meses.reduce((a, m) => a + R.meses[m].ventas, 0);
+  h += `<div class="grid g4">
+    ${kpi("Compras del plan", k(totHor), `${meses.length} meses · ${pctS(ventasHor ? totHor / ventasHor : null)} de la venta prevista`)}
+    ${kpi(`Compras ${etMes(m1)}`, k(c1), "Primer mes de previsión")}
+    ${kpi("Mes de más compra", k(R.compras.meses[pico]?.total || 0), etMes(pico))}
+    ${kpi("Media mensual", k(totHor / meses.length), `Producto ${k(sumC("producto"))} · Logística ${k(sumC("logistica"))} · Film ${k(sumC("film"))} · Cajas ${k(sumC("cajas"))}`)}
+  </div>
+  <div class="grid" style="margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)"><div class="card"><h3>Compras previstas por mes</h3><div class="chart-box"><canvas id="chCompras"></canvas></div></div>
+  <div class="card"><h3>Resumen por SKU</h3><div class="tabla-wrap" style="max-height:320px"><table class="t" style="width:100%"><thead><tr><th>SKU</th><th>Uds a comprar</th><th>Importe €</th><th>% total</th><th>1ª compra</th></tr></thead><tbody>`;
+  const filas = Object.entries(R.compras.skus).map(([sid, f]) => {
+    const uds = meses.reduce((a, m) => a + (f[m]?.uds || 0), 0), eur = meses.reduce((a, m) => a + (f[m]?.total || 0), 0);
+    return { s: sku(sid), uds, eur, primera: meses.find((m) => (f[m]?.total || 0) > 0) };
+  }).filter((x) => x.eur > 0 || x.uds > 0).sort((x, y) => y.eur - x.eur);
+  for (const x of filas) h += `<tr><td>${skuEt(x.s, `${esc(x.s.id)} · ${esc(x.s.nombre)}`)}</td><td>${num(x.uds)}</td><td>${num(x.eur)}</td><td>${pctS(totHor ? x.eur / totHor : null)}</td><td>${x.primera ? etMes(x.primera) : "–"}</td></tr>`;
+  h += `<tr class="tot"><td>Total</td><td>${num(filas.reduce((a, x) => a + x.uds, 0))}</td><td>${num(totHor)}</td><td>100 %</td><td></td></tr></tbody></table></div></div></div>`;
   posPintado.compras = ((prev) => () => {
     prev();
     const ds = [["producto", "Producto", COLORES[0]], ["logistica", "Logística", COLORES[1]], ["film", "Film", COLORES[2]], ["cajas", "Cajas", COLORES[3]]].map(([c, n, col]) => ({ label: n, data: meses.map((m) => R.compras.meses[m]?.[c] || 0), backgroundColor: col, stack: "c", borderRadius: 3 }));
@@ -782,8 +817,33 @@ function vCompras() {
     h += lin("Compra cajas", (e) => e.cajas);
     h += lin("Importe compra €", (e) => e.total, num, "");
   }
-  h += `<tr class="tot"><td>Total compras €</td>${meses.map((m) => `<td>${num(R.compras.meses[m]?.total)}</td>`).join("")}<td class="anual">${num(meses.reduce((a, m) => a + (R.compras.meses[m]?.total || 0), 0))}</td></tr></tbody></table></div>
+  h += `<tr class="tot"><td>Total compras €</td>${meses.map((m) => `<td>${num(R.compras.meses[m]?.total)}</td>`).join("")}<td class="anual">${num(totHor)}</td></tr></tbody></table></div>
   <p class="nota">Se supone 1 bolsa de film por unidad. El stock de film y cajas se consume antes de comprar más. Las compras se pagan a ${M.supuestos.diasPagoProveedores} días (se cambia en «Caja»).</p>`;
+  return h;
+}
+
+function vStock(skusAct, valTot) {
+  // Rotación con la demanda prevista de los próximos 12 meses (a coste puesto en almacén).
+  const p12 = M.meses.filter((m) => !esReal(m)).slice(0, 12);
+  let h = `<p class="intro">Stock actual por SKU y su rotación. La rotación compara el consumo previsto de los próximos 12 meses (${p12.length ? etMes(p12[0]) + " – " + etMes(p12[p12.length - 1]) : "–"}) con el stock de producto: veces que se renueva al año y días que cubre. El stock se aplica al primer mes de previsión.</p>
+  <div class="barra"><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label></div>
+  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Producto (uds)</th><th>Film (bolsas)</th><th>Cajas</th><th>Valor €</th><th class="anual">Consumo 12 m (uds)</th><th class="anual">Consumo medio/mes</th><th class="anual">Rotación (veces/año)</th><th class="anual">Cobertura (días)</th></tr></thead><tbody>`;
+  let tCons = 0, tCosteCons = 0, tValProd = 0;
+  for (const s of skusAct) {
+    const st = M.stock[s.id] || {};
+    const cons = p12.reduce((a, m) => a + (R.meses[m].skus[s.id]?.uds || 0), 0);
+    const cu = (+s.costes.material || 0) + (+s.costes.logistica || 0);
+    const sp = +st.producto || 0;
+    tCons += cons; tCosteCons += cons * cu; tValProd += sp * cu;
+    const rot = sp > 0 && cons > 0 ? cons / sp : null;
+    const dias = cons > 0 ? sp / (cons / 365) : null;
+    const clase = dias == null ? "" : dias < 30 ? "neg" : dias > 180 ? "aviso" : "";
+    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input data-st="${s.id}.producto" value="${st.producto ? nf0.format(st.producto) : ""}"></td><td><input data-st="${s.id}.film" value="${st.film ? nf0.format(st.film) : ""}"></td><td><input data-st="${s.id}.cajas" value="${st.cajas ? nf0.format(st.cajas) : ""}"></td><td>${num(valorStock(s))}</td>
+      <td class="anual">${num(cons)}</td><td class="anual">${num(cons / 12)}</td><td class="anual">${nf1d(rot)}</td><td class="anual ${clase}">${sp ? (dias == null ? "sin consumo" : num(dias)) : cons > 0 ? "sin stock" : "–"}</td></tr>`;
+  }
+  const rotT = tValProd > 0 && tCosteCons > 0 ? tCosteCons / tValProd : null;
+  h += `<tr class="tot"><td>Total</td><td></td><td></td><td></td><td>${num(valTot)}</td><td class="anual">${num(tCons)}</td><td class="anual">${num(tCons / 12)}</td><td class="anual">${nf1d(rotT)}</td><td class="anual">${rotT ? num(365 / rotT) : "–"}</td></tr></tbody></table></div>
+  <p class="nota">Rotación = consumo previsto de 12 meses ÷ stock de producto (en el total, a coste puesto en almacén). Cobertura en días = stock ÷ consumo diario previsto. En rojo, menos de 30 días; en ámbar, más de 180.</p>`;
   return h;
 }
 

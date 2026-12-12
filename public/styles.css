@@ -72,6 +72,7 @@ h3 { font-size: 14px; margin: 0 0 10px; }
 .chip.warn { background: var(--warn-bg); color: var(--warn); }
 .pos { color: var(--good); }
 .neg { color: var(--bad); }
+.aviso { color: var(--warn); }
 
 .chart-box { position: relative; height: 280px; }
 .chart-box.alto { height: 340px; }
