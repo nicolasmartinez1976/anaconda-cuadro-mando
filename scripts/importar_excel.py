@@ -167,8 +167,11 @@ for r in range(313, 368):
             vals[mes] = round(v, 2)
     partidas.append({"nombre": str(nom).strip(), "valores": vals})
 
-# --- Objetivos en unidades (desde la previsión en € del Excel) ---------------
-objetivos = {}
+# --- Objetivos en € por canal, cliente y SKU (desde la previsión del Excel) ---
+# La previsión del Excel va por familia; se reparte a partes iguales entre los SKU de la
+# familia que tienen precio en el canal. Cliente inicial: "General".
+CLIENTE_GENERAL = "General"
+objetivos_eur = {}
 for cid, _, fv, _, _, _, _ in CANALES:
     for mes in MESES:
         if mes <= ULTIMO_REAL:
@@ -181,16 +184,28 @@ for cid, _, fv, _, _, _, _ in CANALES:
             lista = [s for s in SKU_FAM[f] if s["precios"][cid] > 0]
             if not lista:
                 continue
-            parte = eur / len(lista)
             for s in lista:
-                uds = round(parte / s["precios"][cid])
-                if uds:
-                    objetivos.setdefault(f"{s['id']}|{cid}", {})[mes] = uds
+                objetivos_eur.setdefault(f"{cid}|{CLIENTE_GENERAL}|{s['id']}", {})[mes] = round(eur / len(lista), 2)
+objetivos = objetivos_eur  # para el recuento final
+
+# --- Facturación por cliente en los últimos 12 meses reales (hoja Pendiente Clientes) ---
+from datetime import datetime
+fact = {}
+pc = wb["Pendiente Clientes"]
+ini = datetime(2025, 11, 1)
+fin = datetime(int(ULTIMO_REAL[:4]), int(ULTIMO_REAL[5:]), 1)
+fin = datetime(fin.year + (fin.month == 12), fin.month % 12 + 1, 1)
+for r in pc.iter_rows(min_row=2, values_only=True):
+    f, cli, imp = r[1], r[3], r[4]
+    if isinstance(f, datetime) and isinstance(imp, (int, float)) and cli and ini <= f < fin:
+        k = " ".join(str(cli).split())
+        fact[k] = round(fact.get(k, 0) + imp, 2)
+facturacion_clientes = dict(sorted(fact.items(), key=lambda x: -x[1]))
 
 prevision_excel = {mes: round(num(pv.cell(7, COLS[mes]).value), 2) for mes in COLS if mes > ULTIMO_REAL}
 
 modelo = {
-    "version": 1,
+    "version": 2,
     "empresa": "Anaconda Foods",
     "generado": date.today().isoformat(),
     "fuente": SRC.split("/")[-1],
@@ -200,7 +215,9 @@ modelo = {
     "familias": FAMILIAS[:-1],
     "skus": skus,
     "real": real,
-    "objetivos": objetivos,
+    "objetivosEur": objetivos_eur,
+    "clientes": {c[0]: [CLIENTE_GENERAL] for c in CANALES},
+    "facturacionClientes": facturacion_clientes,
     "estructura": partidas,
     "previsionExcel": prevision_excel,
     "stock": {s["id"]: {"producto": 0, "film": 0, "cajas": 0} for s in skus},

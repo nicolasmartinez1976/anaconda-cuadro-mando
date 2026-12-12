@@ -51,13 +51,14 @@ function calcular() {
       r.estructuraDet = { ...(d.estructura || {}) };
       for (const [cid, fams] of Object.entries(d.familias || {})) for (const [f, v] of Object.entries(fams)) r.familias[f] = (r.familias[f] || 0) + v;
     } else {
-      for (const [clave, serie] of Object.entries(M.objetivos)) {
-        const uds = +serie[m] || 0;
-        if (!uds) continue;
-        const [sid, cid] = clave.split("|");
+      for (const [clave, serie] of Object.entries(M.objetivosEur)) {
+        const v = +serie[m] || 0;
+        if (!v) continue;
+        const [cid, , sid] = clave.split("|");
         const s = sku(sid), c = canal(cid);
         if (!s || !c || s.activo === false) continue;
-        const v = uds * (+s.precios[cid] || 0), co = uds * costeTotal(s);
+        const precio = +s.precios[cid] || 0;
+        const uds = precio ? v / precio : 0, co = uds * costeTotal(s);
         const rc = r.canales[cid];
         rc.ventas += v; rc.coste += co;
         rc.portes += v * (c.pctPortes || 0); rc.marketing += v * (c.pctMarketing || 0); rc.otros += v * (c.pctOtros || 0);
@@ -181,9 +182,9 @@ function alertas() {
   for (const s of M.skus.filter((x) => x.activo !== false)) {
     for (const c of M.canales) {
       const p = +s.precios[c.id] || 0;
-      const usado = Object.keys(M.objetivos[`${s.id}|${c.id}`] || {}).some((m) => M.objetivos[`${s.id}|${c.id}`][m] > 0);
+      const usado = Object.entries(M.objetivosEur).some(([kk, serie]) => { const [cid, , sid] = kk.split("|"); return cid === c.id && sid === s.id && prev.some((m) => +serie[m] > 0); });
       if (!usado) continue;
-      if (!p) { out.push(["bad", `${s.nombre} tiene objetivo en ${c.nombre} pero no tiene precio en ese canal.`]); continue; }
+      if (!p) { out.push(["bad", `${s.nombre} tiene objetivo en ${c.nombre} pero no tiene precio en ese canal: no se puede calcular su coste. Ponle precio en «Precios».`]); continue; }
       const mn = (p - costeTotal(s)) / p - (c.pctPortes + c.pctMarketing + c.pctOtros);
       if (mn < 0.15) out.push(["warn", `${s.nombre} en ${c.nombre}: margen neto unitario ${pctS(mn)} (precio ${nf2.format(p)} €, coste ${nf3.format(costeTotal(s))} €).`]);
     }
@@ -215,17 +216,23 @@ function marcar(s) {
   e.textContent = s ? "Cambios sin guardar" : (M.guardado ? "Guardado " + new Date(M.guardado).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "Datos del Excel");
   e.classList.toggle("sucio", s);
 }
-function cambio(rerender = true) { R = calcular(); marcar(true); if (rerender) pintar(); }
+function cambio(rerender = true) { R = calcular(); marcar(true); if (rerender) setTimeout(pintar, 0); }
 window.addEventListener("beforeunload", (e) => { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
 
 // ---------------------------------------------------------------- navegación
 function pintar() {
   Object.values(charts).forEach((c) => c.destroy()); for (const k in charts) delete charts[k];
-  const scroll = $(".tabla-wrap")?.scrollLeft;
-  const V = { resumen: vResumen, pyg: vPyG, canales: vCanales, objetivos: vObjetivos, costes: vCostes, compras: vCompras, caja: vCaja, estructura: vEstructura, reales: vReales }[vista];
+  const wrap = $(".tabla-wrap");
+  const scroll = wrap?.scrollLeft, scrollTop = wrap?.scrollTop, winY = window.scrollY;
+  const act = document.activeElement;
+  const attr = act && act.tagName === "INPUT" ? [...act.attributes].find((a) => a.name.startsWith("data-")) : null;
+  const V = { resumen: vResumen, pyg: vPyG, canales: vCanales, objetivos: vObjetivos, precios: vPrecios, costes: vCostes, compras: vCompras, caja: vCaja, estructura: vEstructura, reales: vReales }[vista];
   $("#vista").innerHTML = V();
   (posPintado[vista] || (() => {}))();
-  if (scroll && $(".tabla-wrap")) $(".tabla-wrap").scrollLeft = scroll;
+  const w2 = $(".tabla-wrap");
+  if (w2) { if (scroll) w2.scrollLeft = scroll; if (scrollTop) w2.scrollTop = scrollTop; }
+  window.scrollTo(0, winY);
+  if (attr) { const el = $(`input[${attr.name}="${CSS.escape(attr.value)}"]`); if (el) { el.focus({ preventScroll: true }); el.select?.(); } }
 }
 const posPintado = {};
 
@@ -376,68 +383,203 @@ function vCanales() {
   return h;
 }
 
-let filtroCanal = "todos";
-let verEuros = false;
+// ---------------------------------------------------------------- objetivos (€ por canal · cliente · SKU)
+let filtroCanal = null;
+let verReal = true;
+const GENERAL = "General";
+const claveObj = (cid, cli, sid) => `${cid}|${cli}|${sid}`;
+const facturado = (cli) => M.facturacionClientes?.[cli] ?? null;
+
 function vObjetivos() {
-  const meses = mesesPeriodo().filter((m) => !esReal(m));
-  if (!meses.length) return `<h2>Objetivos de venta</h2><p class="intro">El periodo elegido solo tiene meses reales. Elige 2026, 2027 o «Todo» arriba.</p>`;
-  const lineas = [];
-  for (const c of M.canales) {
-    if (filtroCanal !== "todos" && filtroCanal !== c.id) continue;
-    for (const s of M.skus) {
-      if (s.activo === false) continue;
-      const clave = `${s.id}|${c.id}`;
-      const tiene = M.objetivos[clave] && Object.values(M.objetivos[clave]).some((x) => x);
-      if (!tiene && !(+s.precios[c.id] > 0)) continue;
-      lineas.push({ s, c, clave });
-    }
-  }
+  filtroCanal ||= M.canales[0].id;
+  const c = canal(filtroCanal);
+  const prevMeses = M.meses.filter((m) => !esReal(m));
+  const p12m = prevMeses.slice(0, 12);
+  const realMeses = verReal ? M.meses.filter(esReal).slice(-12) : [];
+  const skusCanal = M.skus.filter((s) => s.activo !== false && (+s.precios[c.id] > 0 || Object.keys(M.objetivosEur).some((kk) => kk.startsWith(c.id + "|") && kk.endsWith("|" + s.id))));
+  const clientes = M.clientes[c.id] ||= [GENERAL];
+  const val = (cli, sid, m) => +M.objetivosEur[claveObj(c.id, cli, sid)]?.[m] || 0;
+  const realCanal = (m) => M.real[m]?.canales?.[c.id]?.ventas || 0;
+  const realFam = (f, m) => M.real[m]?.familias?.[c.id]?.[f] || 0;
+  const tot = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
+  const nReal = realMeses.length, nPrev = prevMeses.length;
+  const celdasReal = (fn) => realMeses.map((m) => `<td class="real">${num(fn(m))}</td>`).join("") + (nReal ? `<td class="anual">${num(tot(realMeses.map(fn)))}</td>` : "");
+  const celdasPrevRO = (fn) => prevMeses.map((m) => `<td class="prev">${num(fn(m))}</td>`).join("") + `<td class="anual">${num(tot(p12m.map(fn)))}</td>`;
+  const varCol = (r12, p) => `<td class="anual">${r12 && nReal === 12 ? pctS(p / r12 - 1) : "–"}</td>`;
+
   posPintado.objetivos = () => {
     $$("input[data-obj]").forEach((inp) => inp.addEventListener("change", () => {
-      const [clave, m] = inp.dataset.obj.split("@");
-      const s = sku(clave.split("|")[0]); const cid = clave.split("|")[1];
-      let v = leerNum(inp.value); if (verEuros) v = s.precios[cid] ? Math.round(v / s.precios[cid]) : 0;
-      (M.objetivos[clave] ||= {})[m] = Math.max(0, Math.round(v));
+      const [cli, sid, m] = inp.dataset.obj.split("@");
+      const kk = claveObj(c.id, cli, sid);
+      const v = Math.max(0, leerNum(inp.value));
+      if (v) (M.objetivosEur[kk] ||= {})[m] = Math.round(v * 100) / 100;
+      else if (M.objetivosEur[kk]) delete M.objetivosEur[kk][m];
       cambio();
     }));
-    $("#fCanal").onchange = (e) => { filtroCanal = e.target.value; pintar(); };
-    $("#fEuros").onchange = (e) => { verEuros = e.target.checked; pintar(); };
-    $("#btnCrec").onclick = () => {
-      const p = leerNum($("#crecPct").value) / 100, desde = $("#crecDesde").value;
-      const ms = M.meses.filter((m) => m > desde && !esReal(m) && m.slice(0, 4) === desde.slice(0, 4));
-      if (!confirm(`Se recalcularán ${ms.length} meses de ${lineas.length} líneas a partir de ${etMes(desde)} con un ${pctS(p)} mensual. ¿Seguir?`)) return;
-      for (const l of lineas) { let base = +M.objetivos[l.clave]?.[desde] || 0; for (const m of ms) { base = base * (1 + p); (M.objetivos[l.clave] ||= {})[m] = Math.round(base); } }
+    $$("#fCanalTabs button").forEach((b) => (b.onclick = () => { filtroCanal = b.dataset.c; pintar(); }));
+    $("#fReal").onchange = (e) => { verReal = e.target.checked; pintar(); };
+    $("#btnCliente").onclick = () => modalCliente(c.id);
+    $$("[data-borrarcli]").forEach((b) => (b.onclick = () => {
+      const cli = b.dataset.borrarcli;
+      if (!confirm(`¿Quitar el cliente «${cli}» de ${c.nombre}? Se borrarán sus objetivos.`)) return;
+      M.clientes[c.id] = clientes.filter((x) => x !== cli);
+      for (const kk of Object.keys(M.objetivosEur)) if (kk.startsWith(`${c.id}|${cli}|`)) delete M.objetivosEur[kk];
       cambio();
-    };
-    $("#btnSku").onclick = () => modalSku();
+    }));
+    $("#btnPlantilla").onclick = () => descargarPlantilla(c.id);
+    $("#btnSubir").onclick = () => $("#fileObj").click();
+    $("#fileObj").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) subirObjetivos(f); };
+    // navegación con Enter / flechas arriba-abajo entre celdas de la misma columna
+    $$("input[data-obj]").forEach((inp) => inp.addEventListener("keydown", (e) => {
+      if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+      const col = inp.closest("td").cellIndex;
+      let tr = inp.closest("tr");
+      do { tr = e.key === "ArrowUp" ? tr.previousElementSibling : tr.nextElementSibling; } while (tr && !tr.cells[col]?.querySelector("input"));
+      if (tr) { e.preventDefault(); inp.dispatchEvent(new Event("change")); setTimeout(() => { const t = $$(`input[data-obj]`).find((x) => x.closest("td").cellIndex === col && x.closest("tr").rowIndex === tr.rowIndex); t?.focus(); t?.select(); }, 30); }
+    }));
   };
-  let h = `<h2>Objetivos de venta por SKU y canal</h2>
-  <p class="intro">Unidades que se espera vender de cada SKU en cada canal. Ventas, coste, márgenes, compras y caja se recalculan al momento. Los objetivos iniciales vienen de la previsión en € del Excel, convertida a unidades con el precio de cada canal (de ago a dic-27 se repite julio-27). Para un SKU nuevo, dalo de alta y aparecerá aquí en los canales donde tenga precio.</p>
+
+  if (!nPrev) return `<h2>Objetivos de venta</h2><p class="intro">No hay meses de previsión.</p>`;
+
+  let h = `<h2>Objetivos de venta</h2>
+  <p class="intro">Cifra de negocio prevista (€ sin IVA) por canal, cliente y SKU. A la izquierda, lo vendido en los últimos 12 meses; a la derecha, los meses de previsión para rellenar. Las unidades, el coste y los márgenes salen del precio de cada SKU en el canal (pestaña «Precios»).</p>
+  <div class="canal-tabs" id="fCanalTabs">${M.canales.map((x) => `<button data-c="${x.id}" class="${x.id === c.id ? "on" : ""}">${esc(x.nombre)}<span>${k(p12m.reduce((s, m) => s + R.meses[m].canales[x.id].ventas, 0))} próx. 12 m</span></button>`).join("")}</div>
   <div class="barra">
-    <label>Canal <select id="fCanal"><option value="todos">Todos</option>${M.canales.map((c) => `<option value="${c.id}" ${filtroCanal === c.id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>
-    <label><input type="checkbox" id="fEuros" ${verEuros ? "checked" : ""}> Ver y editar en €</label>
+    <label><input type="checkbox" id="fReal" ${verReal ? "checked" : ""}> Ver últimos 12 meses reales</label>
+    <span class="mini">Enter o ↓ baja a la fila siguiente</span>
     <span class="sep"></span>
-    <label>Crecimiento mensual <input id="crecPct" type="number" step="0.5" value="2"> % desde <select id="crecDesde">${meses.map((m) => `<option value="${m}">${etMes(m)}</option>`).join("")}</select></label>
-    <button class="sec" id="btnCrec">Aplicar a las líneas visibles</button>
-    <button class="prim" id="btnSku">+ Nuevo SKU</button>
+    <button class="sec" id="btnPlantilla">Descargar Excel de ${esc(c.nombre)}</button>
+    <button class="sec" id="btnSubir">Subir Excel</button>
+    <input type="file" id="fileObj" accept=".xlsx,.xls,.csv" hidden>
+    <button class="prim" id="btnCliente">+ Cliente</button>
   </div>
-  <div class="tabla-wrap"><table class="t"><thead><tr><th>SKU · canal</th>${cabMeses(meses)}<th class="anual">Total uds</th><th class="anual">Total €</th><th class="anual">MN %</th></tr></thead><tbody>`;
-  let canalAct = null;
-  const totM = {};
-  for (const l of lineas) {
-    if (l.c.id !== canalAct) { canalAct = l.c.id; h += `<tr class="sec"><td>${esc(l.c.nombre)}</td>${meses.map(() => "<td></td>").join("")}<td></td><td></td><td></td></tr>`; }
-    const p = +l.s.precios[l.c.id] || 0;
-    let tu = 0;
-    const celdas = meses.map((m) => {
-      const u = +M.objetivos[l.clave]?.[m] || 0; tu += u; totM[m] = (totM[m] || 0) + u * p;
-      const v = verEuros ? Math.round(u * p) : u;
-      return `<td class="prev"><input data-obj="${l.clave}@${m}" value="${v ? nf0.format(v) : ""}" inputmode="numeric"></td>`;
-    }).join("");
-    const mn = p ? (p - costeTotal(l.s)) / p - (l.c.pctPortes + l.c.pctMarketing + l.c.pctOtros) : null;
-    h += `<tr><td title="${esc(l.s.nombre)}">${esc(l.s.id)} · ${esc(l.s.nombre)}${p ? "" : ' <span class="chip bad">sin precio</span>'}</td>${celdas}<td class="anual">${num(tu)}</td><td class="anual">${num(tu * p)}</td><td class="anual">${mn == null ? "–" : pctS(mn)}</td></tr>`;
+  <div class="tabla-wrap"><table class="t obj"><thead>
+  <tr><th class="g">Cliente</th><th class="g2">SKU</th>${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}${nReal ? `<th class="anual">Real 12 meses</th>` : ""}${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">objetivo</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">Var. vs real 12 m</th></tr>
+  </thead><tbody>`;
+
+  // Bloque histórico del canal
+  const prevCanal = (m) => R.meses[m].canales[c.id].ventas;
+  h += `<tr class="sec"><td class="g">${esc(c.nombre)}</td><td class="g2">Total canal</td>${celdasReal(realCanal)}${celdasPrevRO(prevCanal)}${varCol(tot(realMeses.map(realCanal)), tot(p12m.map(prevCanal)))}</tr>`;
+  const fams = [...new Set([...M.familias, ...skusCanal.map((s) => s.familia)])];
+  for (const f of fams) {
+    const rf = (m) => realFam(f, m);
+    const pf = (m) => clientes.reduce((s, cli) => s + skusCanal.filter((x) => x.familia === f).reduce((t, x) => t + val(cli, x.id, m), 0), 0);
+    const r12 = tot(realMeses.map(rf)), p12 = tot(p12m.map(pf));
+    if (!r12 && !p12) continue;
+    h += `<tr class="sub fam"><td class="g"></td><td class="g2">${esc(f)}</td>${celdasReal(rf)}${celdasPrevRO(pf)}${varCol(r12, p12)}</tr>`;
   }
-  h += `<tr class="tot"><td>Total ventas (€)</td>${meses.map((m) => `<td>${num(totM[m])}</td>`).join("")}<td></td><td class="anual">${num(Object.values(totM).reduce((a, b) => a + b, 0))}</td><td></td></tr>`;
-  h += `</tbody></table></div>`;
+
+  // Bloques por cliente
+  for (const cli of clientes) {
+    const pc = (m) => skusCanal.reduce((s, x) => s + val(cli, x.id, m), 0);
+    const fz = facturado(cli);
+    h += `<tr class="cli"><td class="g" title="${esc(cli)}">${esc(cli)}${cli !== GENERAL ? ` <button class="x" data-borrarcli="${esc(cli)}" title="Quitar cliente">×</button>` : ""}</td><td class="g2">${fz != null ? `<span class="mini">Facturado 12 m: ${k(fz)}</span>` : cli === GENERAL ? '<span class="mini">Resto del canal</span>' : ""}</td>${realMeses.map(() => '<td class="real"></td>').join("")}${nReal ? '<td class="anual"></td>' : ""}${celdasPrevRO(pc)}<td class="anual"></td></tr>`;
+    for (const s of skusCanal) {
+      const p12 = tot(p12m.map((m) => val(cli, s.id, m)));
+      const sinPrecio = !(+s.precios[c.id] > 0);
+      h += `<tr><td class="g"></td><td class="g2" title="${esc(s.id)} · ${esc(s.nombre)}">${esc(s.id)} · ${esc(s.nombre)}${sinPrecio ? ' <span class="chip bad">sin precio</span>' : ""}</td>${realMeses.map(() => '<td class="real"></td>').join("")}${nReal ? '<td class="anual"></td>' : ""}${prevMeses.map((m) => { const v = val(cli, s.id, m); return `<td class="prev"><input data-obj="${esc(cli)}@${s.id}@${m}" value="${v ? nf0.format(Math.round(v)) : ""}" inputmode="decimal"></td>`; }).join("")}<td class="anual">${num(p12)}</td><td class="anual"></td></tr>`;
+    }
+  }
+  h += `</tbody></table></div>
+  <p class="nota">Lo vendido está en el nivel en el que existe en el Excel: total del canal cada mes y por familia desde may-26. No hay histórico por SKU ni por cliente; para orientarte con los clientes se muestra lo facturado a cada uno en los últimos 12 meses según la hoja «Pendiente Clientes» (importe de factura, que puede incluir IVA). «Próximos 12 meses» suma los 12 primeros meses de objetivo para compararlos con los 12 últimos reales. Esta pestaña no depende del año elegido arriba.</p>`;
+  return h;
+}
+
+function modalCliente(cid) {
+  const ya = new Set(M.clientes[cid] || []);
+  const lista = Object.entries(M.facturacionClientes || {}).filter(([n]) => !ya.has(n));
+  abrirModal(`<h3>Añadir cliente en ${esc(canal(cid).nombre)}</h3>
+  <div class="form"><label class="full">Nombre del cliente<input id="mCli" list="lCli" placeholder="Escribe o elige de la lista"><datalist id="lCli">${lista.map(([n, v]) => `<option value="${esc(n)}">${k(v)} facturado en 12 meses</option>`).join("")}</datalist></label></div>
+  <p class="nota">La lista sale de los clientes facturados en los últimos 12 meses. Puedes escribir uno nuevo.</p>
+  <div class="pie-modal"><button class="sec" onclick="cerrarModal()">Cancelar</button><button class="prim" id="mCliOk">Añadir</button></div>`);
+  $("#mCli").focus();
+  $("#mCliOk").onclick = () => {
+    const n = $("#mCli").value.trim().replace(/\s+/g, " ");
+    if (!n || n.includes("|")) return alert("Pon un nombre válido.");
+    if (ya.has(n)) return alert("Ese cliente ya está en el canal.");
+    (M.clientes[cid] ||= [GENERAL]).push(n);
+    cerrarModal(); cambio();
+  };
+}
+
+function descargarPlantilla(cid) {
+  const c = canal(cid);
+  const pm = M.meses.filter((m) => !esReal(m));
+  const filas = [["Canal", "Cliente", "SKU", "Producto", ...pm]];
+  const skusCanal = M.skus.filter((s) => s.activo !== false && +s.precios[cid] > 0);
+  for (const cli of M.clientes[cid] || [GENERAL]) for (const s of skusCanal) filas.push([c.nombre, cli, s.id, s.nombre, ...pm.map((m) => Math.round((+M.objetivosEur[claveObj(cid, cli, s.id)]?.[m] || 0) * 100) / 100)]);
+  const ws = XLSX.utils.aoa_to_sheet(filas);
+  ws["!cols"] = [{ wch: 16 }, { wch: 28 }, { wch: 8 }, { wch: 30 }, ...pm.map(() => ({ wch: 10 }))];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Objetivos");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Instrucciones"], ["Importes en € sin IVA. Una fila por cliente y SKU; las columnas de mes van en formato año-mes (2027-01)."], ["Puedes añadir filas de clientes nuevos. Las celdas vacías no cambian lo que ya hay; pon 0 para borrar un objetivo."], ["El canal y el SKU tienen que coincidir con los de la web (canal por nombre, SKU por código)."]]), "Instrucciones");
+  XLSX.writeFile(wb, `Objetivos ${c.nombre.replace(/[^\p{L}\p{N} ]/gu, "")}.xlsx`);
+}
+
+async function subirObjetivos(file) {
+  let filas;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer());
+    filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
+  } catch (e) { return alert("No se ha podido leer el archivo: " + e.message); }
+  const cab = (filas.shift() || []).map((x) => String(x ?? "").trim());
+  const iCanal = cab.findIndex((x) => /^canal$/i.test(x)), iCli = cab.findIndex((x) => /^cliente$/i.test(x)), iSku = cab.findIndex((x) => /^sku|c[oó]digo$/i.test(x));
+  if (iCanal < 0 || iSku < 0) return alert("El Excel tiene que tener columnas «Canal», «Cliente» y «SKU». Descarga la plantilla para ver el formato.");
+  const colMes = [];
+  cab.forEach((x, i) => {
+    let m = null;
+    if (/^\d{4}-\d{2}$/.test(x)) m = x;
+    else if (/^\d{5}$/.test(x)) { const d = XLSX.SSF.parse_date_code(+x); m = `${d.y}-${String(d.m).padStart(2, "0")}`; }
+    else { const mm = x.toLowerCase().match(/^(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*[-\s/]*(\d{2,4})$/); if (mm) { const y = mm[2].length === 2 ? "20" + mm[2] : mm[2]; m = `${y}-${String(MESES_ES.indexOf(mm[1]) + 1).padStart(2, "0")}`; } }
+    if (m && M.meses.includes(m) && !esReal(m)) colMes.push([i, m]);
+  });
+  if (!colMes.length) return alert("No encuentro columnas de meses de previsión (formato 2027-01 o ene-27).");
+  let n = 0, nuevosCli = 0; const errores = [];
+  filas.forEach((f, idx) => {
+    if (!f || f.every((x) => x == null || x === "")) return;
+    const nc = String(f[iCanal] ?? "").trim().toLowerCase();
+    const c = M.canales.find((x) => x.id === nc || x.nombre.toLowerCase() === nc);
+    const s = sku(String(f[iSku] ?? "").trim());
+    if (!c || !s) { errores.push(`fila ${idx + 2}: ${!c ? "canal «" + (f[iCanal] ?? "") + "» no existe" : "SKU «" + (f[iSku] ?? "") + "» no existe"}`); return; }
+    const cli = (iCli >= 0 && String(f[iCli] ?? "").trim().replace(/\s+/g, " ")) || GENERAL;
+    const lc = (M.clientes[c.id] ||= [GENERAL]);
+    if (!lc.includes(cli)) { lc.push(cli); nuevosCli++; }
+    const kk = claveObj(c.id, cli, s.id);
+    for (const [i, m] of colMes) {
+      const raw = f[i];
+      if (raw == null || raw === "") continue;
+      const v = typeof raw === "number" ? raw : leerNum(raw);
+      if (v > 0) (M.objetivosEur[kk] ||= {})[m] = Math.round(v * 100) / 100;
+      else if (M.objetivosEur[kk]) delete M.objetivosEur[kk][m];
+      n++;
+    }
+  });
+  cambio();
+  alert(`${n} importes cargados${nuevosCli ? `, ${nuevosCli} clientes nuevos` : ""}.${errores.length ? `\n\nFilas descartadas (${errores.length}):\n` + errores.slice(0, 15).join("\n") : ""}\n\nRevisa y pulsa Guardar.`);
+}
+
+// ---------------------------------------------------------------- precios
+function vPrecios() {
+  posPintado.precios = () => {
+    $$("input[data-pr]").forEach((i) => i.addEventListener("change", () => {
+      const [sid, cid] = i.dataset.pr.split("@"); const s = sku(sid);
+      if (cid === "pvp") s.pvp = leerNum(i.value); else s.precios[cid] = leerNum(i.value);
+      cambio();
+    }));
+    $("#btnSku3").onclick = () => modalSku();
+  };
+  let h = `<h2>Precios por SKU y canal</h2>
+  <p class="intro">Precio de venta unitario sin IVA de cada SKU en cada canal. Se usa para pasar los objetivos en € a unidades, y de ahí al coste, las compras y los márgenes. Los precios iniciales vienen de la hoja «Precios» del Excel. Debajo de cada precio, el margen bruto unitario (precio menos coste puesto en almacén).</p>
+  <div class="barra"><span class="sep"></span><button class="prim" id="btnSku3">+ Nuevo SKU</button></div>
+  <div class="tabla-wrap" style="max-height:none"><table class="t obj"><thead><tr><th class="g">SKU</th><th class="g2">Producto</th><th>Coste</th>${M.canales.map((c) => `<th>${esc(c.nombre)}</th>`).join("")}<th>PVP recomendado</th></tr></thead><tbody>`;
+  for (const s of M.skus.filter((x) => x.activo !== false)) {
+    const ct = costeTotal(s);
+    h += `<tr><td class="g">${esc(s.id)}</td><td class="g2" title="${esc(s.nombre)}">${esc(s.nombre)}</td><td>${nf3.format(ct)}</td>${M.canales.map((c) => {
+      const p = +s.precios[c.id] || 0; const mb = p ? (p - ct) / p : null;
+      return `<td><input data-pr="${esc(s.id)}@${c.id}" value="${p ? nf3.format(p) : ""}" placeholder="–"><br><span class="mini ${mb != null && mb < 0.2 ? "neg" : ""}">${mb == null ? "sin precio" : "MB " + pctS(mb)}</span></td>`;
+    }).join("")}<td><input data-pr="${esc(s.id)}@pvp" value="${s.pvp ? nf2.format(s.pvp) : ""}"></td></tr>`;
+  }
+  h += `</tbody></table></div><p class="nota">Si un SKU no tiene precio en un canal, no se le pueden poner objetivos con coste en ese canal. Los SKU desactivados en «Costes» no aparecen.</p>`;
   return h;
 }
 
@@ -498,13 +640,13 @@ function vCostes() {
   let h = `<h2>Productos y costes</h2>
   <p class="intro">Coste unitario de cada SKU puesto en almacén, separado en material, logística (proveedor → almacén), film y caja. El margen bruto es venta menos coste total; el margen neto resta además los gastos del canal (portes de envío, marketing y otros).</p>
   <div class="barra"><span class="sep"></span><button class="prim" id="btnSku2">+ Nuevo SKU</button></div>
-  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Activo</th><th>Familia</th><th>Uds/caja</th>${Object.values(CONCEPTOS).map((n) => `<th>${n}</th>`).join("")}<th class="anual">Coste total</th>${M.canales.map((c) => `<th>${esc(c.nombre)}<br><span class="mini">precio · MB</span></th>`).join("")}<th></th></tr></thead><tbody>`;
+  <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Activo</th><th>Familia</th><th>Uds/caja</th>${Object.values(CONCEPTOS).map((n) => `<th>${n}</th>`).join("")}<th class="anual">Coste total</th><th>Margen bruto medio</th><th></th></tr></thead><tbody>`;
   for (const s of M.skus) {
     const ct = costeTotal(s);
     h += `<tr><td>${esc(s.id)} · ${esc(s.nombre)}</td><td><input type="checkbox" data-c="${s.id}.activo" ${s.activo !== false ? "checked" : ""} style="width:auto"></td><td>${esc(s.familia)}</td><td><input data-c="${s.id}.udsCaja" value="${s.udsCaja}" style="width:50px"></td>
     ${Object.keys(CONCEPTOS).map((c) => `<td><input data-c="${s.id}.costes.${c}" value="${nf3.format(s.costes[c] || 0)}" style="width:64px"></td>`).join("")}
     <td class="anual">${nf3.format(ct)}</td>
-    ${M.canales.map((c) => { const p = +s.precios[c.id] || 0; const mb = p ? (p - ct) / p : null; return `<td><input data-c="${s.id}.precios.${c.id}" value="${p ? nf3.format(p) : ""}" style="width:62px"><br><span class="mini ${mb != null && mb < 0.2 ? "neg" : ""}">${mb == null ? "" : pctS(mb)}</span></td>`; }).join("")}
+    <td>${(() => { const ps = M.canales.map((c) => +s.precios[c.id] || 0).filter((x) => x); if (!ps.length) return "–"; const pm = ps.reduce((a, b) => a + b, 0) / ps.length; return pctS((pm - ct) / pm); })()}</td>
     <td><button class="sec peq" data-editar="${esc(s.id)}">Editar</button></td></tr>`;
   }
   h += `</tbody></table></div>
@@ -724,9 +866,9 @@ function exportarExcel() {
   const pyg = [cab, f("Ventas", (r) => r.ventas), ...M.canales.map((c) => f("  " + c.nombre, (r) => r.canales[c.id].ventas)), f("  Otros ingresos", (r) => r.otrosIngresos), f("Coste de producto", (r) => r.coste), f("Margen bruto", (r) => r.mb), f("Gastos de canal", (r) => r.gastosExpl), f("Margen neto de explotación", (r) => r.mn), f("Estructura", (r) => r.estructura), f("EBITDA", (r) => r.ebitda)];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pyg), "Cuenta de resultados");
   const pm = M.meses.filter((m) => !esReal(m));
-  const obj = [["SKU", "Nombre", "Canal", "Precio", ...pm.map(etMes)]];
-  for (const [clave, serie] of Object.entries(M.objetivos)) { const [sid, cid] = clave.split("|"); const s = sku(sid); if (!s) continue; obj.push([sid, s.nombre, canal(cid)?.nombre, s.precios[cid], ...pm.map((m) => serie[m] || 0)]); }
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(obj), "Objetivos (uds)");
+  const obj = [["Canal", "Cliente", "SKU", "Producto", "Precio", ...pm]];
+  for (const [clave, serie] of Object.entries(M.objetivosEur)) { const [cid, cli, sid] = clave.split("|"); const s = sku(sid); if (!s) continue; obj.push([canal(cid)?.nombre, cli, sid, s.nombre, s.precios[cid] || 0, ...pm.map((m) => serie[m] || 0)]); }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(obj), "Objetivos (€)");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["SKU", "Nombre", "Familia", "Uds/caja", "Material", "Logística", "Film", "Caja", "Coste total", ...M.canales.map((c) => "Precio " + c.nombre)], ...M.skus.map((s) => [s.id, s.nombre, s.familia, s.udsCaja, s.costes.material, s.costes.logistica, s.costes.film, s.costes.caja, costeTotal(s), ...M.canales.map((c) => s.precios[c.id] || 0)])]), "Productos y costes");
   const cm = Object.keys(R.caja);
   const cj = [["Concepto", ...cm.map(etMes)], ...[["Saldo inicial", "inicial"], ["Entradas", "entradas"], ["Salidas", "salidas"], ["Ajustes", "ajustes"], ["Saldo final", "final"]].map(([n, c]) => [n, ...cm.map((m) => Math.round(R.caja[m][c]))])];
@@ -738,9 +880,28 @@ function exportarExcel() {
 function descargar(nombre, texto) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type: "application/json" })); a.download = nombre; a.click(); }
 
 // ---------------------------------------------------------------- arranque
+function migrar() {
+  // v1 guardaba objetivos en unidades por SKU|canal; v2 en € por canal|cliente|SKU.
+  if (!M.objetivosEur) {
+    M.objetivosEur = {};
+    for (const [kk, serie] of Object.entries(M.objetivos || {})) {
+      const [sid, cid] = kk.split("|"); const s = sku(sid); const p = +s?.precios?.[cid] || 0;
+      const o = {}; for (const [m, u] of Object.entries(serie)) if (u && p) o[m] = Math.round(u * p * 100) / 100;
+      if (Object.keys(o).length) M.objetivosEur[`${cid}|General|${sid}`] = o;
+    }
+    delete M.objetivos;
+    M.version = 2;
+  }
+  M.clientes ||= {};
+  for (const c of M.canales) { M.clientes[c.id] ||= []; if (!M.clientes[c.id].includes("General")) M.clientes[c.id].unshift("General"); }
+  for (const kk of Object.keys(M.objetivosEur)) { const [cid, cli] = kk.split("|"); if (M.clientes[cid] && !M.clientes[cid].includes(cli)) M.clientes[cid].push(cli); }
+  M.facturacionClientes ||= {};
+}
+
 async function iniciar() {
   try { M = await cargar(); } catch (e) { $("#vista").innerHTML = `<div class="cargando">${esc(e.message)}</div>`; return; }
   M.supuestos ||= {}; M.comprasHistoricas ||= []; M.stock ||= {};
+  migrar();
   R = calcular();
   const anios = [...new Set(M.meses.map((m) => m.slice(0, 4)))];
   $("#selAnio").innerHTML = anios.map((a) => `<option value="${a}">${a}</option>`).join("") + `<option value="todo">Todo</option>`;
