@@ -257,7 +257,7 @@ const plegados = new Set();   // tarjetas plegadas
 const abiertos = new Set();   // filas de agrupación desplegadas (por defecto todo plegado)
 let ultimoPrefijo = null;
 let ampliado = null;
-const prefijo = () => `${vista}|${vista === "objetivos" ? filtroCanal : vista === "compras" ? subCompras : ""}`;
+const prefijo = () => `${vista}|${vista === "objetivos" ? filtroCanal : vista === "compras" ? subCompras + (subCompras === "stock" ? subStock : "") : ""}`;
 const esCabecera = (tr) => tr.classList.contains("sec") || tr.classList.contains("cli");
 function filasDeGrupo(tr) {
   const out = [];
@@ -1018,37 +1018,55 @@ function vPlanCompras(meses, totHor) {
   return h;
 }
 
+let subStock = "inventario";
 function vStock(skusAct, valTot) {
   // Rotación con la demanda prevista de los próximos 12 meses (a coste puesto en almacén).
   const p12 = M.meses.filter((m) => !esReal(m)).slice(0, 12);
   const inp = (sid, c, v, w = 64) => `<input data-st="${sid}.${c}" value="${v ? nf0.format(v) : ""}" style="width:${w}px">`;
   const sinPallet = skusAct.filter((s) => !(+s.cajasPallet > 0)).length;
-  let h = `<p class="intro">Stock actual por SKU en unidades y en euros. El producto terminado se cuenta en pallets, cajas y bolsas sueltas, y se pasa a bolsas con las bolsas por caja y las cajas por pallet de cada SKU. Aparte va el embalaje sin usar: cajas sin armar y film. Se valora con los costes de la pestaña «Costes»: la bolsa terminada a coste completo (material, logística, film y caja), la caja sin armar a coste de caja y el film a coste de film. La rotación compara el consumo previsto de los próximos 12 meses (${p12.length ? etMes(p12[0]) + " – " + etMes(p12[p12.length - 1]) : "–"}) con el stock de producto terminado.</p>
-  <div class="barra"><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label>${sinPallet ? `<span class="chip bad">${sinPallet} SKU sin cajas por pallet</span>` : ""}</div>
-  <div class="tabla-wrap" style="max-height:none"><table class="t stock"><thead>
-  <tr class="grupo-cab"><th></th><th colspan="2" class="gc">Formato</th><th colspan="5" class="gc">Producto terminado</th><th colspan="3" class="gc">Embalaje sin usar</th><th class="gc"></th><th colspan="4" class="gc anual">Rotación</th></tr>
-  <tr><th>SKU</th><th>Bolsas/caja</th><th>Cajas/pallet</th><th>Pallets</th><th>Cajas</th><th>Bolsas sueltas</th><th>Total bolsas</th><th>Valor €</th><th>Cajas sin armar</th><th>Film (bolsas)</th><th>Valor €</th><th>Valor total €</th><th class="anual">Consumo 12 m (uds)</th><th class="anual">Consumo medio/mes</th><th class="anual">Rotación (veces/año)</th><th class="anual">Cobertura (días)</th></tr></thead><tbody>`;
-  let tCons = 0, tCosteCons = 0, tValPT = 0, tPal = 0, tCaj = 0, tBol = 0, tUds = 0, tCV = 0, tFilm = 0, tEmb = 0;
-  for (const s of skusAct) {
+  const datos = skusAct.map((s) => {
     const st = M.stock[s.id] || {};
     const cons = p12.reduce((a, m) => a + (R.meses[m].skus[s.id]?.uds || 0), 0);
-    const sp = +st.producto || 0, vpt = valorPT(s), vem = valorEmbalaje(s);
-    tCons += cons; tCosteCons += cons * costeTotal(s); tValPT += vpt; tEmb += vem;
-    tPal += +st.pallets || 0; tCaj += +st.cajasPT || 0; tBol += +st.bolsasPT || 0; tUds += sp; tCV += +st.cajas || 0; tFilm += +st.film || 0;
-    const rot = sp > 0 && cons > 0 ? cons / sp : null;
-    const dias = cons > 0 ? sp / (cons / 365) : null;
-    const clase = dias == null ? "" : dias < 30 ? "neg" : dias > 180 ? "aviso" : "";
+    const sp = +st.producto || 0;
+    return { s, st, cons, sp, vpt: valorPT(s), vem: valorEmbalaje(s), rot: sp > 0 && cons > 0 ? cons / sp : null, dias: cons > 0 ? sp / (cons / 365) : null };
+  });
+  const sum = (f) => datos.reduce((a, d) => a + (f(d) || 0), 0);
+  const tCosteCons = sum((d) => d.cons * costeTotal(d.s)), tValPT = sum((d) => d.vpt);
+  const rotT = tValPT > 0 && tCosteCons > 0 ? tCosteCons / tValPT : null;
+  const sinStock = datos.filter((d) => d.cons > 0 && !d.sp).length;
+  const bajos = datos.filter((d) => d.sp && d.dias != null && d.dias < 30).length;
+  posPintado.compras = ((prev) => () => { prev(); $$("#fSubStock button").forEach((b) => (b.onclick = () => { subStock = b.dataset.c; pintar(); })); })(posPintado.compras);
+  let h = `<div class="canal-tabs" id="fSubStock">
+    <button data-c="inventario" class="${subStock === "inventario" ? "on" : ""}">Inventario<span>${num(sum((d) => d.sp))} bolsas · ${k(valTot)}</span></button>
+    <button data-c="rotacion" class="${subStock === "rotacion" ? "on" : ""}">Rotación<span>${nf1d(rotT)} veces/año · ${rotT ? num(365 / rotT) : "–"} días</span></button>
+  </div>`;
+  if (subStock === "rotacion") {
+    h += `<p class="intro">Rotación del producto terminado frente al consumo previsto de los próximos 12 meses (${p12.length ? etMes(p12[0]) + " – " + etMes(p12[p12.length - 1]) : "–"}): veces que se renueva el stock al año y días de venta que cubre.${sinStock || bajos ? ` <b class="neg">${[sinStock ? `${sinStock} SKU sin stock con venta prevista` : "", bajos ? `${bajos} con menos de 30 días` : ""].filter(Boolean).join(" · ")}.</b>` : ""}</p>
+    <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Stock (bolsas)</th><th>Stock en pallets</th><th>Valor stock €</th><th>Consumo 12 m (uds)</th><th>Consumo medio/mes</th><th>Rotación (veces/año)</th><th>Cobertura (días)</th><th>Cobertura (meses)</th></tr></thead><tbody>`;
+    for (const d of datos) {
+      const clase = d.dias == null ? "" : d.dias < 30 ? "neg" : d.dias > 180 ? "aviso" : "";
+      const bp = bolsasPallet(d.s);
+      h += `<tr><td>${skuEt(d.s, `${esc(d.s.id)} · ${esc(d.s.nombre)}`)}</td><td>${num(d.sp)}</td><td>${bp && d.sp ? nf1d(d.sp / bp) : "–"}</td><td>${num(d.vpt)}</td><td>${num(d.cons)}</td><td>${num(d.cons / 12)}</td><td><b>${nf1d(d.rot)}</b></td><td class="${clase}"><b>${d.sp ? (d.dias == null ? "sin consumo" : num(d.dias)) : d.cons > 0 ? "sin stock" : "–"}</b></td><td class="${clase}">${d.sp && d.dias != null ? nf1d(d.dias / 30.4) : "–"}</td></tr>`;
+    }
+    h += `<tr class="tot"><td>Total</td><td>${num(sum((d) => d.sp))}</td><td></td><td>${num(tValPT)}</td><td>${num(sum((d) => d.cons))}</td><td>${num(sum((d) => d.cons) / 12)}</td><td>${nf1d(rotT)}</td><td>${rotT ? num(365 / rotT) : "–"}</td><td>${rotT ? nf1d(12 / rotT) : "–"}</td></tr></tbody></table></div>
+    <p class="nota">Rotación = consumo previsto de 12 meses ÷ stock de producto terminado (en el total, a coste puesto en almacén). Cobertura = stock ÷ consumo diario previsto. En rojo, menos de 30 días; en ámbar, más de 180. El stock se edita en «Inventario».</p>`;
+    return h;
+  }
+  h += `<p class="intro">Stock actual por SKU en unidades y en euros. El producto terminado se cuenta en pallets, cajas y bolsas sueltas, y se pasa a bolsas con las bolsas por caja y las cajas por pallet de cada SKU. Aparte va el embalaje sin usar: cajas sin armar y film. Se valora con los costes de la pestaña «Costes»: la bolsa terminada a coste completo (material, logística, film y caja), la caja sin armar a coste de caja y el film a coste de film.</p>
+  <div class="barra"><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label>${sinPallet ? `<span class="chip bad">${sinPallet} SKU sin cajas por pallet</span>` : ""}</div>
+  <div class="tabla-wrap" style="max-height:none"><table class="t stock"><thead>
+  <tr class="grupo-cab"><th></th><th colspan="2" class="gc">Formato</th><th colspan="5" class="gc">Producto terminado</th><th colspan="3" class="gc">Embalaje sin usar</th><th class="gc"></th></tr>
+  <tr><th>SKU</th><th>Bolsas/caja</th><th>Cajas/pallet</th><th>Pallets</th><th>Cajas</th><th>Bolsas sueltas</th><th>Total bolsas</th><th>Valor €</th><th>Cajas sin armar</th><th>Film (bolsas)</th><th>Valor €</th><th>Valor total €</th></tr></thead><tbody>`;
+  for (const { s, st, sp, vpt, vem } of datos) {
     const pal = bolsasPallet(s);
     h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td>
       <td><input data-skuemb="${s.id}.udsCaja" value="${s.udsCaja || ""}" style="width:46px"></td><td><input data-skuemb="${s.id}.cajasPallet" value="${s.cajasPallet || ""}" style="width:52px" placeholder="?"></td>
       <td>${inp(s.id, "pallets", st.pallets, 52)}</td><td>${inp(s.id, "cajasPT", st.cajasPT)}</td><td>${inp(s.id, "bolsasPT", st.bolsasPT)}</td>
       <td title="${pal ? nf0.format(pal) + " bolsas por pallet" : "Falta cajas por pallet"}"><b>${num(sp)}</b></td><td>${num(vpt)}</td>
-      <td>${inp(s.id, "cajas", st.cajas)}</td><td>${inp(s.id, "film", st.film, 72)}</td><td>${num(vem)}</td><td><b>${num(vpt + vem)}</b></td>
-      <td class="anual">${num(cons)}</td><td class="anual">${num(cons / 12)}</td><td class="anual">${nf1d(rot)}</td><td class="anual ${clase}">${sp ? (dias == null ? "sin consumo" : num(dias)) : cons > 0 ? "sin stock" : "–"}</td></tr>`;
+      <td>${inp(s.id, "cajas", st.cajas)}</td><td>${inp(s.id, "film", st.film, 72)}</td><td>${num(vem)}</td><td class="anual">${num(vpt + vem)}</td></tr>`;
   }
-  const rotT = tValPT > 0 && tCosteCons > 0 ? tCosteCons / tValPT : null;
-  h += `<tr class="tot"><td>Total</td><td></td><td></td><td>${num(tPal)}</td><td>${num(tCaj)}</td><td>${num(tBol)}</td><td>${num(tUds)}</td><td>${num(tValPT)}</td><td>${num(tCV)}</td><td>${num(tFilm)}</td><td>${num(tEmb)}</td><td>${num(valTot)}</td><td class="anual">${num(tCons)}</td><td class="anual">${num(tCons / 12)}</td><td class="anual">${nf1d(rotT)}</td><td class="anual">${rotT ? num(365 / rotT) : "–"}</td></tr></tbody></table></div>
-  <p class="nota">Total bolsas = pallets × cajas/pallet × bolsas/caja + cajas × bolsas/caja + bolsas sueltas. Las compras previstas descuentan el producto terminado y consumen antes el film y las cajas sin armar. Rotación = consumo previsto de 12 meses ÷ stock de producto terminado (en el total, a coste). Cobertura en días = stock ÷ consumo diario previsto; en rojo, menos de 30 días; en ámbar, más de 180.</p>`;
+  h += `<tr class="tot"><td>Total</td><td></td><td></td><td>${num(sum((d) => +d.st.pallets))}</td><td>${num(sum((d) => +d.st.cajasPT))}</td><td>${num(sum((d) => +d.st.bolsasPT))}</td><td>${num(sum((d) => d.sp))}</td><td>${num(tValPT)}</td><td>${num(sum((d) => +d.st.cajas))}</td><td>${num(sum((d) => +d.st.film))}</td><td>${num(sum((d) => d.vem))}</td><td class="anual">${num(valTot)}</td></tr></tbody></table></div>
+  <p class="nota">Total bolsas = pallets × cajas/pallet × bolsas/caja + cajas × bolsas/caja + bolsas sueltas. Las compras previstas descuentan el producto terminado y consumen antes el film y las cajas sin armar.</p>`;
   return h;
 }
 
