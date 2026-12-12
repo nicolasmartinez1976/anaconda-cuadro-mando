@@ -12,6 +12,19 @@ const charts = {};
 const COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 const MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const CONCEPTOS = { material: "Material", logistica: "Logística", film: "Film", caja: "Caja" };
+// Colores de familia sacados de los envases (paleta validada para daltonismo en este orden)
+const FAM_COLOR = { "Palomitas": "#c94f8c", "Popped": "#e07a1f", "Nachos": "#a3253a", "Guisantos": "#c99a06", "Popped Ametller": "#2e8b47", "Ñam": "#2f6db5", "Coco": "#9a5530" };
+const FAM_ORDEN = Object.keys(FAM_COLOR);
+const famColor = (f) => FAM_COLOR[f] || "#8c8c86";
+const IMG_SKUS = new Set(["2701", "2703", "2712", "2709", "2715", "2705", "2704"]);
+const imgSku = (s) => s.img || (IMG_SKUS.has(s.id) ? `img/sku-${s.id}.webp` : null);
+const iniciales = (t) => String(t).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+function thumb(s, cls = "thumb") {
+  const src = imgSku(s);
+  if (src) return `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy">`;
+  return `<span class="${cls === "thumb" ? "thumb ph" : "ph-big"}" style="background:${famColor(s.familia)}">${esc(iniciales(s.nombre))}</span>`;
+}
+const skuEt = (s, texto) => `<span class="con-thumb">${thumb(s)}<span>${texto}</span></span>`;
 
 // ---------------------------------------------------------------- utilidades
 const $ = (s, el = document) => el.querySelector(s);
@@ -255,6 +268,7 @@ function vResumen() {
     chartLinea("chVentas", meses);
     chartEbitda("chEbitda", meses);
     chartCanales("chCanales", a);
+    chartFamilias("chFamilias");
   };
   return `
   <h2>Resumen ${anio === "todo" ? "nov-25 a dic-27" : anio}</h2>
@@ -278,10 +292,43 @@ function vResumen() {
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Margen por canal en el periodo</h3><div class="chart-box"><canvas id="chCanales"></canvas></div></div>
     <div class="card"><h3>Alertas</h3><ul class="alertas">${al.length ? al.map(([t, x]) => `<li class="${t}"><span class="ic">${t === "bad" ? "!" : t === "warn" ? "▲" : "i"}</span><span>${esc(x)}</span></li>`).join("") : "<li>Sin alertas.</li>"}</ul></div>
-  </div>`;
+  </div>
+  ${bloqueProductos()}`;
 }
 const kpi = (et, val, det) => `<div class="card kpi"><div class="et">${et}</div><div class="val">${val}</div><div class="det">${det || ""}</div></div>`;
 
+function proximos12() { return M.meses.filter((m) => !esReal(m)).slice(0, 12); }
+function ventasSku12() {
+  const ms = proximos12(); const out = {};
+  for (const s of M.skus) {
+    const x = { ventas: 0, coste: 0, uds: 0 };
+    for (const m of ms) { const r = R.meses[m].skus[s.id]; if (r) { x.ventas += r.ventas; x.coste += r.coste; x.uds += r.uds; } }
+    out[s.id] = x;
+  }
+  return out;
+}
+function bloqueProductos() {
+  const v = ventasSku12();
+  const ms = proximos12();
+  const lista = M.skus.filter((s) => s.activo !== false).sort((x, y) => v[y.id].ventas - v[x.id].ventas);
+  const total = lista.reduce((t, s) => t + v[s.id].ventas, 0);
+  return `<div class="seccion-t"><h3>Productos</h3><span class="mini">Objetivo de ventas de ${etMes(ms[0])} a ${etMes(ms[ms.length - 1])}, unidades y margen bruto que salen de él</span></div>
+  <div class="grid g2" style="grid-template-columns: minmax(0,1fr) minmax(0,2fr)">
+    <div class="card"><h3>Ventas previstas por familia</h3><div class="chart-box alto"><canvas id="chFamilias"></canvas></div></div>
+    <div class="productos">${lista.map((s) => { const x = v[s.id]; const mb = x.ventas ? (x.ventas - x.coste) / x.ventas : null;
+      return `<div class="prod" style="--fc:${famColor(s.familia)}">${thumb(s, "")}<div><div class="n">${esc(s.nombre)}</div><div class="f"><span class="fam-dot" style="background:${famColor(s.familia)}"></span>${esc(s.familia)} · ${esc(s.id)}</div><div class="v">${k(x.ventas)}</div><div class="d">${num(x.uds)} uds · ${pctS(total ? x.ventas / total : null)} del total</div><div class="d">Margen bruto <b class="${mb != null && mb < 0.2 ? "neg" : ""}">${pctS(mb)}</b></div></div></div>`; }).join("")}</div>
+  </div>`;
+}
+function chartFamilias(id) {
+  if (!$("#" + id)) return;
+  const v = ventasSku12(); const fam = {};
+  for (const s of M.skus) fam[s.familia] = (fam[s.familia] || 0) + v[s.id].ventas;
+  const fs = [...FAM_ORDEN.filter((f) => fam[f] > 0), ...Object.keys(fam).filter((f) => !FAM_ORDEN.includes(f) && fam[f] > 0)];
+  const tot = fs.reduce((t, f) => t + fam[f], 0);
+  charts[id] = new Chart($("#" + id), { type: "bar", data: { labels: fs, datasets: [{ label: "Ventas previstas", data: fs.map((f) => fam[f]), backgroundColor: fs.map(famColor), borderRadius: 4, borderSkipped: false }] },
+    options: baseOpts({ indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${eur(c.parsed.x)} · ${pctS(c.parsed.x / tot)}` } } },
+      scales: { x: { grid: { color: "#efefea" }, border: { display: false }, ticks: { color: "#8c8c86", callback: (x) => k(x) } }, y: { grid: { display: false }, ticks: { color: "#5f5f5a" } } } }) });
+}
 function baseOpts(extra = {}) {
   return Object.assign({
     responsive: true, maintainAspectRatio: false, animation: false,
@@ -373,7 +420,7 @@ function vCanales() {
   h += `<h3 style="margin-top:18px">Margen neto unitario por SKU y canal</h3><div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Coste</th>${M.canales.map((c) => `<th>${esc(c.nombre)}</th>`).join("")}</tr></thead><tbody>`;
   for (const s of M.skus.filter((x) => x.activo !== false)) {
     const ct = costeTotal(s);
-    h += `<tr><td>${esc(s.id)} · ${esc(s.nombre)}</td><td>${nf3.format(ct)}</td>${M.canales.map((c) => {
+    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td>${nf3.format(ct)}</td>${M.canales.map((c) => {
       const p = +s.precios[c.id] || 0; if (!p) return `<td class="mini">sin precio</td>`;
       const mn = (p - ct) / p - (c.pctPortes + c.pctMarketing + c.pctOtros);
       return `<td><span class="chip ${mn < 0.15 ? "bad" : mn < 0.25 ? "warn" : "good"}">${pctS(mn)}</span><br><span class="mini">${nf2.format(p)} €</span></td>`;
@@ -466,7 +513,7 @@ function vObjetivos() {
     const pf = (m) => clientes.reduce((s, cli) => s + skusCanal.filter((x) => x.familia === f).reduce((t, x) => t + val(cli, x.id, m), 0), 0);
     const r12 = tot(realMeses.map(rf)), p12 = tot(p12m.map(pf));
     if (!r12 && !p12) continue;
-    h += `<tr class="sub fam"><td class="g"></td><td class="g2">${esc(f)}</td>${celdasReal(rf)}${celdasPrevRO(pf)}${varCol(r12, p12)}</tr>`;
+    h += `<tr class="sub fam"><td class="g"></td><td class="g2"><span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}</td>${celdasReal(rf)}${celdasPrevRO(pf)}${varCol(r12, p12)}</tr>`;
   }
 
   // Bloques por cliente
@@ -477,7 +524,7 @@ function vObjetivos() {
     for (const s of skusCanal) {
       const p12 = tot(p12m.map((m) => val(cli, s.id, m)));
       const sinPrecio = !(+s.precios[c.id] > 0);
-      h += `<tr><td class="g"></td><td class="g2" title="${esc(s.id)} · ${esc(s.nombre)}">${esc(s.id)} · ${esc(s.nombre)}${sinPrecio ? ' <span class="chip bad">sin precio</span>' : ""}</td>${realMeses.map(() => '<td class="real"></td>').join("")}${nReal ? '<td class="anual"></td>' : ""}${prevMeses.map((m) => { const v = val(cli, s.id, m); return `<td class="prev"><input data-obj="${esc(cli)}@${s.id}@${m}" value="${v ? nf0.format(Math.round(v)) : ""}" inputmode="decimal"></td>`; }).join("")}<td class="anual">${num(p12)}</td><td class="anual"></td></tr>`;
+      h += `<tr><td class="g"></td><td class="g2" title="${esc(s.id)} · ${esc(s.nombre)}">${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}${sinPrecio ? ' <span class="chip bad">sin precio</span>' : ""}</td>${realMeses.map(() => '<td class="real"></td>').join("")}${nReal ? '<td class="anual"></td>' : ""}${prevMeses.map((m) => { const v = val(cli, s.id, m); return `<td class="prev"><input data-obj="${esc(cli)}@${s.id}@${m}" value="${v ? nf0.format(Math.round(v)) : ""}" inputmode="decimal"></td>`; }).join("")}<td class="anual">${num(p12)}</td><td class="anual"></td></tr>`;
     }
   }
   h += `</tbody></table></div>
@@ -574,7 +621,7 @@ function vPrecios() {
   <div class="tabla-wrap" style="max-height:none"><table class="t obj"><thead><tr><th class="g">SKU</th><th class="g2">Producto</th><th>Coste</th>${M.canales.map((c) => `<th>${esc(c.nombre)}</th>`).join("")}<th>PVP recomendado</th></tr></thead><tbody>`;
   for (const s of M.skus.filter((x) => x.activo !== false)) {
     const ct = costeTotal(s);
-    h += `<tr><td class="g">${esc(s.id)}</td><td class="g2" title="${esc(s.nombre)}">${esc(s.nombre)}</td><td>${nf3.format(ct)}</td>${M.canales.map((c) => {
+    h += `<tr><td class="g">${skuEt(s, esc(s.id))}</td><td class="g2" title="${esc(s.nombre)}"><span class="fam-dot" style="background:${famColor(s.familia)}"></span>${esc(s.nombre)}</td><td>${nf3.format(ct)}</td>${M.canales.map((c) => {
       const p = +s.precios[c.id] || 0; const mb = p ? (p - ct) / p : null;
       return `<td><input data-pr="${esc(s.id)}@${c.id}" value="${p ? nf3.format(p) : ""}" placeholder="–"><br><span class="mini ${mb != null && mb < 0.2 ? "neg" : ""}">${mb == null ? "sin precio" : "MB " + pctS(mb)}</span></td>`;
     }).join("")}<td><input data-pr="${esc(s.id)}@pvp" value="${s.pvp ? nf2.format(s.pvp) : ""}"></td></tr>`;
@@ -643,7 +690,7 @@ function vCostes() {
   <div class="tabla-wrap" style="max-height:none"><table class="t"><thead><tr><th>SKU</th><th>Activo</th><th>Familia</th><th>Uds/caja</th>${Object.values(CONCEPTOS).map((n) => `<th>${n}</th>`).join("")}<th class="anual">Coste total</th><th>Margen bruto medio</th><th></th></tr></thead><tbody>`;
   for (const s of M.skus) {
     const ct = costeTotal(s);
-    h += `<tr><td>${esc(s.id)} · ${esc(s.nombre)}</td><td><input type="checkbox" data-c="${s.id}.activo" ${s.activo !== false ? "checked" : ""} style="width:auto"></td><td>${esc(s.familia)}</td><td><input data-c="${s.id}.udsCaja" value="${s.udsCaja}" style="width:50px"></td>
+    h += `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input type="checkbox" data-c="${s.id}.activo" ${s.activo !== false ? "checked" : ""} style="width:auto"></td><td>${esc(s.familia)}</td><td><input data-c="${s.id}.udsCaja" value="${s.udsCaja}" style="width:50px"></td>
     ${Object.keys(CONCEPTOS).map((c) => `<td><input data-c="${s.id}.costes.${c}" value="${nf3.format(s.costes[c] || 0)}" style="width:64px"></td>`).join("")}
     <td class="anual">${nf3.format(ct)}</td>
     <td>${(() => { const ps = M.canales.map((c) => +s.precios[c.id] || 0).filter((x) => x); if (!ps.length) return "–"; const pm = ps.reduce((a, b) => a + b, 0) / ps.length; return pctS((pm - ct) / pm); })()}</td>
@@ -715,7 +762,7 @@ function vCompras() {
   <div class="barra"><label>Meses de cobertura de stock <input id="cob" type="number" min="0" max="6" value="${M.supuestos.mesesCobertura}"></label><label>Stock a fecha <input id="fStock" type="date" value="${esc(M.supuestos.fechaStock || "")}"></label><span class="mini">El stock se aplica al primer mes de previsión (${etMes(M.meses.find((m) => !esReal(m)))}).</span></div>
   <div class="grid g2"><div class="card"><h3>Stock actual</h3><table class="t" style="width:100%"><thead><tr><th>SKU</th><th>Producto (uds)</th><th>Film (bolsas)</th><th>Cajas</th><th>Valor €</th></tr></thead><tbody>
   ${M.skus.filter((s) => s.activo !== false).map((s) => { const st = M.stock[s.id] || {}; const val = (st.producto || 0) * ((+s.costes.material || 0) + (+s.costes.logistica || 0)) + (st.film || 0) * (+s.costes.film || 0) + (st.cajas || 0) * (+s.costes.caja || 0) * (+s.udsCaja || 1);
-    return `<tr><td>${esc(s.id)} · ${esc(s.nombre)}</td><td><input data-st="${s.id}.producto" value="${st.producto ? nf0.format(st.producto) : ""}"></td><td><input data-st="${s.id}.film" value="${st.film ? nf0.format(st.film) : ""}"></td><td><input data-st="${s.id}.cajas" value="${st.cajas ? nf0.format(st.cajas) : ""}"></td><td>${num(val)}</td></tr>`; }).join("")}
+    return `<tr><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td><td><input data-st="${s.id}.producto" value="${st.producto ? nf0.format(st.producto) : ""}"></td><td><input data-st="${s.id}.film" value="${st.film ? nf0.format(st.film) : ""}"></td><td><input data-st="${s.id}.cajas" value="${st.cajas ? nf0.format(st.cajas) : ""}"></td><td>${num(val)}</td></tr>`; }).join("")}
   </tbody></table></div>
   <div class="card"><h3>Compras previstas por mes</h3><div class="chart-box"><canvas id="chCompras"></canvas></div></div></div>`;
   if (!meses.length) return h + `<p class="nota">El periodo elegido no tiene meses de previsión.</p>`;
@@ -728,7 +775,7 @@ function vCompras() {
   for (const [sid, fila] of Object.entries(R.compras.skus)) {
     const s = sku(sid);
     const lin = (et, fn, f = num, c = "sub") => { const v = meses.map((m) => (fila[m] ? fn(fila[m]) : 0)); return `<tr class="${c}"><td>${et}</td>${v.map((x) => `<td class="prev">${f(x)}</td>`).join("")}<td class="anual">${f(v.reduce((a, b) => a + b, 0))}</td></tr>`; };
-    h += `<tr class="sec"><td>${esc(s.id)} · ${esc(s.nombre)}</td>${meses.map(() => "<td></td>").join("")}<td></td></tr>`;
+    h += `<tr class="sec"><td>${skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`)}</td>${meses.map(() => "<td></td>").join("")}<td></td></tr>`;
     h += lin("Demanda (uds)", (e) => e.demanda);
     h += lin("Compra producto (uds)", (e) => e.uds);
     h += lin("Compra film (bolsas)", (e) => e.film);
