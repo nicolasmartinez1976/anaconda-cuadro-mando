@@ -242,6 +242,7 @@ function pintar() {
   const V = { resumen: vResumen, pyg: vPyG, canales: vCanales, objetivos: vObjetivos, precios: vPrecios, costes: vCostes, compras: vCompras, caja: vCaja, estructura: vEstructura, reales: vReales }[vista];
   $("#vista").innerHTML = V();
   (posPintado[vista] || (() => {}))();
+  decorar();
   const w2 = $(".tabla-wrap");
   if (w2) { if (scroll) w2.scrollLeft = scroll; if (scrollTop) w2.scrollTop = scrollTop; }
   window.scrollTo(0, winY);
@@ -249,13 +250,104 @@ function pintar() {
 }
 const posPintado = {};
 
+// ---------------------------------------------------------------- plegar y ampliar
+// Todas las tarjetas y tablas se pueden plegar o ampliar a pantalla completa; las filas de
+// agrupación de las tablas se pliegan con un clic. El estado se mantiene al recalcular.
+const plegados = new Set();
+let ampliado = null;
+const prefijo = () => `${vista}|${vista === "objetivos" ? filtroCanal : vista === "compras" ? subCompras : ""}`;
+const esCabecera = (tr) => tr.classList.contains("sec") || tr.classList.contains("cli");
+function filasDeGrupo(tr) {
+  const out = [];
+  const fuerte = esCabecera(tr);
+  if (!fuerte && tr.classList.contains("sub")) return out;
+  for (let x = tr.nextElementSibling; x; x = x.nextElementSibling) {
+    if (fuerte ? esCabecera(x) || x.classList.contains("tot") : !x.classList.contains("sub")) break;
+    out.push(x);
+  }
+  return out;
+}
+function decorar() {
+  const pre = prefijo();
+  // tarjetas con título
+  $$("#vista .card").forEach((card) => {
+    const h3 = card.querySelector(":scope > h3");
+    if (!h3 || card.classList.contains("kpi")) return;
+    const key = `${pre}|card|${h3.textContent.trim()}`;
+    card.dataset.clave = key;
+    h3.classList.add("plegable");
+    const herr = document.createElement("span");
+    herr.className = "herr-card";
+    herr.innerHTML = `<button class="ico" data-amp title="Ampliar">⤢</button>`;
+    h3.appendChild(herr);
+    if (plegados.has(key)) card.classList.add("plegada");
+    h3.addEventListener("click", (e) => {
+      if (e.target.closest("[data-amp]")) { alternarAmpliado(card, key); return; }
+      card.classList.toggle("plegada");
+      card.classList.contains("plegada") ? plegados.add(key) : plegados.delete(key);
+    });
+  });
+  // tablas
+  $$("#vista .tabla-wrap").forEach((wrap, i) => {
+    const key = `${pre}|tabla|${i}`;
+    wrap.dataset.clave = key;
+    const cabs = wrap.querySelector("table.sin-grupos") ? [] : [...wrap.querySelectorAll("tbody > tr")].filter((tr) => filasDeGrupo(tr).length);
+    cabs.forEach((tr) => {
+      const rk = `${key}|${tr.rowIndex}|${tr.cells[0].textContent.trim()}|${tr.cells[1]?.textContent.trim() || ""}`;
+      tr.classList.add("grupo");
+      tr._rk = rk;
+      tr.cells[0].addEventListener("click", (e) => {
+        if (e.target.closest("button, input, a")) return;
+        plegados.has(rk) ? plegados.delete(rk) : plegados.add(rk);
+        aplicarTodo(cabs);
+      });
+    });
+    // filas anidadas: recordar qué cabeceras las ocultan
+    cabs.forEach((tr) => filasDeGrupo(tr).forEach((x) => (x.dataset.ocultaPor = [...(x.dataset.ocultaPor ? x.dataset.ocultaPor.split(",") : []), tr._rk].join(","))));
+    aplicarTodo(cabs);
+    const herr = document.createElement("div");
+    herr.className = "herr-tabla";
+    herr.innerHTML = (cabs.length ? `<button class="sec peq" data-todo="plegar">Plegar todo</button><button class="sec peq" data-todo="desplegar">Desplegar todo</button>` : "") + `<button class="sec peq" data-amp>⤢ Ampliar</button>`;
+    wrap.before(herr);
+    herr.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = () => { cabs.forEach((tr) => (b.dataset.todo === "plegar" ? plegados.add(tr._rk) : plegados.delete(tr._rk))); aplicarTodo(cabs); }));
+    herr.querySelector("[data-amp]").onclick = () => alternarAmpliado(wrap, key);
+  });
+  if (ampliado) { const el = $(`#vista [data-clave="${CSS.escape(ampliado)}"]`); if (el) ponerAmpliado(el); else quitarAmpliado(); }
+}
+function aplicarTodo(cabs) {
+  cabs.forEach((tr) => tr.classList.toggle("cerrado", plegados.has(tr._rk)));
+  const todas = new Set(cabs.flatMap((tr) => filasDeGrupo(tr)));
+  todas.forEach((x) => x.classList.toggle("oculta", (x.dataset.ocultaPor || "").split(",").some((o) => plegados.has(o))));
+}
+function ponerAmpliado(el) {
+  $$(".ampliado").forEach((x) => x.classList.remove("ampliado"));
+  el.classList.add("ampliado"); el.classList.remove("plegada");
+  document.body.classList.add("con-ampliado");
+  let b = $("#cerrarAmpliado");
+  if (!b) { b = document.createElement("button"); b.id = "cerrarAmpliado"; b.className = "prim"; b.textContent = "✕ Cerrar (Esc)"; b.onclick = quitarAmpliado; document.body.appendChild(b); }
+}
+function quitarAmpliado() {
+  ampliado = null;
+  $$(".ampliado").forEach((x) => x.classList.remove("ampliado"));
+  document.body.classList.remove("con-ampliado");
+  $("#cerrarAmpliado")?.remove();
+}
+function alternarAmpliado(el, key) {
+  if (ampliado === key) return quitarAmpliado();
+  ampliado = key; ponerAmpliado(el);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ampliado && $("#modal").classList.contains("oculto")) quitarAmpliado(); });
+
 // ---------------------------------------------------------------- vistas
 function cabMeses(meses, extra = "") {
   return meses.map((m) => `<th>${etMes(m)}<br><span class="chip ${esReal(m) ? "real" : "prev"}">${esReal(m) ? "real" : "prev."}</span></th>`).join("") + extra;
 }
 
+let resDesde = null, resHasta = null; // filtro de fechas del Resumen (null = año elegido arriba)
+function mesesResumen() { return resDesde && resHasta ? M.meses.filter((m) => m >= resDesde && m <= resHasta) : mesesPeriodo(); }
 function vResumen() {
-  const meses = mesesPeriodo();
+  const meses = mesesResumen();
+  const filtrado = !!(resDesde && resHasta);
   const a = agregado(meses);
   const reales = meses.filter(esReal), prev = meses.filter((m) => !esReal(m));
   const ar = agregado(reales);
@@ -265,13 +357,23 @@ function vResumen() {
   const ventasMediaReal = reales.length ? ar.ventas / reales.length : null;
   const al = alertas();
   posPintado.resumen = () => {
+    const aplicar = () => { let d = $("#rDesde").value, h2 = $("#rHasta").value; if (d > h2) [d, h2] = [h2, d]; resDesde = d; resHasta = h2; pintar(); };
+    $("#rDesde").onchange = aplicar; $("#rHasta").onchange = aplicar;
+    $("#rQuitar")?.addEventListener("click", () => { resDesde = resHasta = null; pintar(); });
+    $$("[data-rapido]").forEach((b) => (b.onclick = () => { const [d, h2] = rangoRapido(b.dataset.rapido); resDesde = d; resHasta = h2; pintar(); }));
     chartLinea("chVentas", meses);
     chartEbitda("chEbitda", meses);
     chartCanales("chCanales", a);
     chartFamilias("chFamilias");
   };
   return `
-  <h2>Resumen ${anio === "todo" ? "nov-25 a dic-27" : anio}</h2>
+  <h2>Resumen ${filtrado ? `${etMes(meses[0])} – ${etMes(meses[meses.length - 1])}` : anio === "todo" ? "nov-25 a dic-27" : anio}</h2>
+  <div class="barra filtro-fechas">
+    <label>Desde <select id="rDesde">${M.meses.map((m) => `<option value="${m}" ${m === meses[0] ? "selected" : ""}>${etMes(m)}</option>`).join("")}</select></label>
+    <label>Hasta <select id="rHasta">${M.meses.map((m) => `<option value="${m}" ${m === meses[meses.length - 1] ? "selected" : ""}>${etMes(m)}</option>`).join("")}</select></label>
+    <span class="rapidos">${[["ult3", "Últimos 3 reales"], ["ult12", "Últimos 12 reales"], ["ytd", "Año en curso"], ["prox12", "Próximos 12"]].map(([id, et]) => `<button class="sec peq" data-rapido="${id}">${et}</button>`).join("")}</span>
+    ${filtrado ? `<button class="sec peq" id="rQuitar">Quitar filtro</button>` : `<span class="mini">Sin filtro: se usa el año elegido arriba</span>`}
+  </div>
   <p class="intro">${reales.length ? `${reales.length} meses reales` : "Sin meses reales"}${prev.length ? ` y ${prev.length} de previsión` : ""}. La previsión se calcula con los objetivos por SKU y canal, el coste de cada producto puesto en almacén y los gastos de cada canal.</p>
   <div class="grid g4">
     ${kpi("Ventas", k(a.ventas), reales.length && prev.length ? `Real ${k(ar.ventas)} · previsto ${k(a.ventas - ar.ventas)}` : ventasMediaReal ? `Media mensual ${k(ventasMediaReal)}` : "")}
@@ -294,6 +396,14 @@ function vResumen() {
     <div class="card"><h3>Alertas</h3><ul class="alertas">${al.length ? al.map(([t, x]) => `<li class="${t}"><span class="ic">${t === "bad" ? "!" : t === "warn" ? "▲" : "i"}</span><span>${esc(x)}</span></li>`).join("") : "<li>Sin alertas.</li>"}</ul></div>
   </div>
   ${bloqueProductos()}`;
+}
+function rangoRapido(id) {
+  const reales = M.meses.filter(esReal), prev = M.meses.filter((m) => !esReal(m));
+  if (id === "ult3") return [reales.slice(-3)[0], reales[reales.length - 1]];
+  if (id === "ult12") return [reales.slice(-12)[0], reales[reales.length - 1]];
+  if (id === "prox12") return [prev[0], prev.slice(0, 12).pop()];
+  const y = M.ultimoReal.slice(0, 4); const delAnio = M.meses.filter((m) => m.startsWith(y));
+  return [delAnio[0], delAnio[delAnio.length - 1]];
 }
 const kpi = (et, val, det) => `<div class="card kpi"><div class="et">${et}</div><div class="val">${val}</div><div class="det">${det || ""}</div></div>`;
 
@@ -375,7 +485,7 @@ function vPyG() {
   };
   const agr = agregado(meses);
   const ratio = (num_, den) => () => (agr[den] ? agr[num_] / agr[den] : null);
-  let h = `<h2>Cuenta de resultados</h2><p class="intro">Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal.</p>
+  let h = `<h2>Cuadro de gestión</h2><p class="intro">Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal.</p>
   <div class="tabla-wrap"><table class="t"><thead><tr><th>Concepto</th>${cabMeses(meses, anual ? `<th class="anual">Total ${anio}</th>` : "")}</tr></thead><tbody>`;
   h += fila("Ventas", (r) => r.ventas, { c: "tot" });
   M.canales.forEach((c) => (h += fila(c.nombre, (r) => r.canales[c.id].ventas, { c: "sub" })));
@@ -432,17 +542,81 @@ function vCanales() {
 
 // ---------------------------------------------------------------- objetivos (€ por canal · cliente · SKU)
 let filtroCanal = null;
-let verReal = true;
+let verReal = 12; // 0 = sin histórico, 3 o 12 = últimos meses reales
+const ACUM = "__acum";
 const GENERAL = "General";
 const claveObj = (cid, cli, sid) => `${cid}|${cli}|${sid}`;
 const facturado = (cli) => M.facturacionClientes?.[cli] ?? null;
 
+function tabsObjetivos(p12m, sel) {
+  const totCanal = (cid) => p12m.reduce((s, m) => s + R.meses[m].canales[cid].ventas, 0);
+  return `<div class="canal-tabs" id="fCanalTabs">${M.canales.map((x) => `<button data-c="${x.id}" class="${x.id === sel ? "on" : ""}">${esc(x.nombre)}<span>${k(totCanal(x.id))} próx. 12 m</span></button>`).join("")}<button data-c="${ACUM}" class="acum ${sel === ACUM ? "on" : ""}">Acumulado<span>${k(M.canales.reduce((a, x) => a + totCanal(x.id), 0))} próx. 12 m</span></button></div>`;
+}
+const checksReal = () => `<label><input type="checkbox" id="fReal3" ${verReal === 3 ? "checked" : ""}> Ver últimos 3 meses reales</label>
+    <label><input type="checkbox" id="fReal" ${verReal === 12 ? "checked" : ""}> Ver últimos 12 meses reales</label>`;
+function enlazarBarraObj() {
+  $$("#fCanalTabs button").forEach((b) => (b.onclick = () => { filtroCanal = b.dataset.c; pintar(); }));
+  $("#fReal").onchange = (e) => { verReal = e.target.checked ? 12 : 0; pintar(); };
+  $("#fReal3").onchange = (e) => { verReal = e.target.checked ? 3 : 0; pintar(); };
+}
+
+// Pestaña «Acumulado»: todos los canales juntos, solo lectura.
+function vObjAcumulado() {
+  const prevMeses = M.meses.filter((m) => !esReal(m));
+  const p12m = prevMeses.slice(0, 12);
+  const realMeses = verReal ? M.meses.filter(esReal).slice(-verReal) : [];
+  const nReal = realMeses.length;
+  const tot = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
+  posPintado.objetivos = enlazarBarraObj;
+  const fila = (cls, g, g2, fn, conTot = true) => {
+    const rN = tot(realMeses.map(fn)), p12 = tot(p12m.map(fn)), pN = tot(prevMeses.slice(0, nReal).map(fn));
+    if (conTot && !rN && !tot(prevMeses.map(fn))) return "";
+    return `<tr class="${cls}"><td class="g">${g}</td><td class="g2">${g2}</td>${realMeses.map((m) => `<td class="real">${num(fn(m))}</td>`).join("")}${nReal ? `<td class="anual">${conTot ? num(rN) : ""}</td>` : ""}${prevMeses.map((m) => `<td class="prev">${num(fn(m))}</td>`).join("")}<td class="anual">${conTot ? num(p12) : ""}</td><td class="anual">${conTot && rN && nReal ? pctS(pN / rN - 1) : "–"}</td></tr>`;
+  };
+  const ventasCanal = (cid, m) => R.meses[m].canales[cid].ventas;
+  const totalMes = (m) => M.canales.reduce((a, c) => a + ventasCanal(c.id, m), 0);
+  const ytd = (m) => M.meses.filter((x) => x.slice(0, 4) === m.slice(0, 4) && x <= m).reduce((a, x) => a + totalMes(x), 0);
+  const famCanal = (cid, f, m) => {
+    if (esReal(m)) return M.real[m]?.familias?.[cid]?.[f] || 0;
+    let v = 0;
+    for (const [kk, serie] of Object.entries(M.objetivosEur)) { const [c2, , sid] = kk.split("|"); const s = sku(sid); if (c2 === cid && s && s.activo !== false && s.familia === f) v += +serie[m] || 0; }
+    return v;
+  };
+  const fams = [...new Set([...M.familias, ...M.skus.map((s) => s.familia)])];
+  let h = `<h2>Objetivos de venta</h2>
+  <p class="intro">Todos los canales juntos (€ sin IVA): total, acumulado del año y desglose por canal, familia y SKU. Es solo de consulta; los objetivos se cambian en la pestaña de cada canal.</p>
+  ${tabsObjetivos(p12m, ACUM)}
+  <div class="barra">${checksReal()}</div>
+  <div class="tabla-wrap"><table class="t obj"><thead>
+  <tr><th class="g">Agrupación</th><th class="g2">Línea</th>${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}${nReal ? `<th class="anual">Real ${nReal} meses</th>` : ""}${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">objetivo</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">${nReal ? `Var. próx. ${nReal} m<br>vs real ${nReal} m` : "Var."}</th></tr>
+  </thead><tbody>`;
+  h += fila("sec", "Todos los canales", "Total", totalMes);
+  h += fila("sub", "", "Acumulado del año", ytd, false);
+  h += fila("cli", "Por canal", "todos los canales", totalMes);
+  for (const c of M.canales) {
+    h += fila("sub canal", "", esc(c.nombre), (m) => ventasCanal(c.id, m));
+  }
+  for (const c of M.canales) {
+    const filasFam = fams.map((f) => fila("sub fam", "", `<span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}`, (m) => famCanal(c.id, f, m))).join("");
+    if (!filasFam) continue;
+    h += fila("cli", esc(c.nombre), "por familia", (m) => ventasCanal(c.id, m)) + filasFam;
+  }
+  h += fila("cli", "Por familia", "todos los canales", totalMes);
+  for (const f of fams) h += fila("sub fam", "", `<span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}`, (m) => R.meses[m].familias[f] || 0);
+  h += fila("cli", "Por SKU", "todos los canales (solo previsión)", (m) => (esReal(m) ? 0 : totalMes(m)));
+  for (const s of M.skus.filter((x) => x.activo !== false)) h += fila("sub", "", skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`), (m) => (esReal(m) ? 0 : R.meses[m].skus[s.id]?.ventas || 0));
+  h += `</tbody></table></div>
+  <p class="nota">«Acumulado del año» suma desde enero de cada año. Lo real por familia existe desde may-26 y no hay histórico real por SKU. Haz clic en una fila de agrupación para plegarla o desplegarla.</p>`;
+  return h;
+}
+
 function vObjetivos() {
   filtroCanal ||= M.canales[0].id;
+  if (filtroCanal === ACUM) return vObjAcumulado();
   const c = canal(filtroCanal);
   const prevMeses = M.meses.filter((m) => !esReal(m));
   const p12m = prevMeses.slice(0, 12);
-  const realMeses = verReal ? M.meses.filter(esReal).slice(-12) : [];
+  const realMeses = verReal ? M.meses.filter(esReal).slice(-verReal) : [];
   const skusCanal = M.skus.filter((s) => s.activo !== false && (+s.precios[c.id] > 0 || Object.keys(M.objetivosEur).some((kk) => kk.startsWith(c.id + "|") && kk.endsWith("|" + s.id))));
   const clientes = M.clientes[c.id] ||= [GENERAL];
   const val = (cli, sid, m) => +M.objetivosEur[claveObj(c.id, cli, sid)]?.[m] || 0;
@@ -452,7 +626,8 @@ function vObjetivos() {
   const nReal = realMeses.length, nPrev = prevMeses.length;
   const celdasReal = (fn) => realMeses.map((m) => `<td class="real">${num(fn(m))}</td>`).join("") + (nReal ? `<td class="anual">${num(tot(realMeses.map(fn)))}</td>` : "");
   const celdasPrevRO = (fn) => prevMeses.map((m) => `<td class="prev">${num(fn(m))}</td>`).join("") + `<td class="anual">${num(tot(p12m.map(fn)))}</td>`;
-  const varCol = (r12, p) => `<td class="anual">${r12 && nReal === 12 ? pctS(p / r12 - 1) : "–"}</td>`;
+  const pN = (fn) => tot(prevMeses.slice(0, nReal).map(fn));
+  const varCol = (rN, p) => `<td class="anual">${rN && nReal ? pctS(p / rN - 1) : "–"}</td>`;
 
   posPintado.objetivos = () => {
     $$("input[data-obj]").forEach((inp) => inp.addEventListener("change", () => {
@@ -463,8 +638,7 @@ function vObjetivos() {
       else if (M.objetivosEur[kk]) delete M.objetivosEur[kk][m];
       cambio();
     }));
-    $$("#fCanalTabs button").forEach((b) => (b.onclick = () => { filtroCanal = b.dataset.c; pintar(); }));
-    $("#fReal").onchange = (e) => { verReal = e.target.checked; pintar(); };
+    enlazarBarraObj();
     $("#btnCliente").onclick = () => modalCliente(c.id);
     $$("[data-borrarcli]").forEach((b) => (b.onclick = () => {
       const cli = b.dataset.borrarcli;
@@ -490,9 +664,9 @@ function vObjetivos() {
 
   let h = `<h2>Objetivos de venta</h2>
   <p class="intro">Cifra de negocio prevista (€ sin IVA) por canal, cliente y SKU. A la izquierda, lo vendido en los últimos 12 meses; a la derecha, los meses de previsión para rellenar. Las unidades, el coste y los márgenes salen del precio de cada SKU en el canal (pestaña «Precios»).</p>
-  <div class="canal-tabs" id="fCanalTabs">${M.canales.map((x) => `<button data-c="${x.id}" class="${x.id === c.id ? "on" : ""}">${esc(x.nombre)}<span>${k(p12m.reduce((s, m) => s + R.meses[m].canales[x.id].ventas, 0))} próx. 12 m</span></button>`).join("")}</div>
+  ${tabsObjetivos(p12m, c.id)}
   <div class="barra">
-    <label><input type="checkbox" id="fReal" ${verReal ? "checked" : ""}> Ver últimos 12 meses reales</label>
+    ${checksReal()}
     <span class="mini">Enter o ↓ baja a la fila siguiente</span>
     <span class="sep"></span>
     <button class="sec" id="btnPlantilla">Descargar Excel de ${esc(c.nombre)}</button>
@@ -501,19 +675,19 @@ function vObjetivos() {
     <button class="prim" id="btnCliente">+ Cliente</button>
   </div>
   <div class="tabla-wrap"><table class="t obj"><thead>
-  <tr><th class="g">Cliente</th><th class="g2">SKU</th>${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}${nReal ? `<th class="anual">Real 12 meses</th>` : ""}${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">objetivo</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">Var. vs real 12 m</th></tr>
+  <tr><th class="g">Cliente</th><th class="g2">SKU</th>${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}${nReal ? `<th class="anual">Real ${nReal} meses</th>` : ""}${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">objetivo</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">${nReal ? `Var. próx. ${nReal} m<br>vs real ${nReal} m` : "Var."}</th></tr>
   </thead><tbody>`;
 
   // Bloque histórico del canal
   const prevCanal = (m) => R.meses[m].canales[c.id].ventas;
-  h += `<tr class="sec"><td class="g">${esc(c.nombre)}</td><td class="g2">Total canal</td>${celdasReal(realCanal)}${celdasPrevRO(prevCanal)}${varCol(tot(realMeses.map(realCanal)), tot(p12m.map(prevCanal)))}</tr>`;
+  h += `<tr class="sec"><td class="g">${esc(c.nombre)}</td><td class="g2">Total canal</td>${celdasReal(realCanal)}${celdasPrevRO(prevCanal)}${varCol(tot(realMeses.map(realCanal)), pN(prevCanal))}</tr>`;
   const fams = [...new Set([...M.familias, ...skusCanal.map((s) => s.familia)])];
   for (const f of fams) {
     const rf = (m) => realFam(f, m);
     const pf = (m) => clientes.reduce((s, cli) => s + skusCanal.filter((x) => x.familia === f).reduce((t, x) => t + val(cli, x.id, m), 0), 0);
     const r12 = tot(realMeses.map(rf)), p12 = tot(p12m.map(pf));
     if (!r12 && !p12) continue;
-    h += `<tr class="sub fam"><td class="g"></td><td class="g2"><span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}</td>${celdasReal(rf)}${celdasPrevRO(pf)}${varCol(r12, p12)}</tr>`;
+    h += `<tr class="sub fam"><td class="g"></td><td class="g2"><span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}</td>${celdasReal(rf)}${celdasPrevRO(pf)}${varCol(r12, pN(pf))}</tr>`;
   }
 
   // Bloques por cliente
@@ -868,7 +1042,7 @@ function vCaja() {
   <div class="barra"><label>Saldo inicial € <input data-sup="cajaInicial" value="${nf0.format(S.cajaInicial)}" style="width:110px"></label><label>Días de pago a proveedores <input data-sup="diasPagoProveedores" value="${S.diasPagoProveedores}"></label></div>`;
   if (!meses.length) return h + `<p class="nota">La previsión de caja empieza en ${etMes(S.mesCajaInicial)}. Elige 2026, 2027 o «Todo».</p>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="chart-box"><canvas id="chCaja"></canvas></div></div>
-  <div class="tabla-wrap"><table class="t"><thead><tr><th>Concepto</th>${cabMeses(meses)}</tr></thead><tbody>`;
+  <div class="tabla-wrap"><table class="t sin-grupos"><thead><tr><th>Concepto</th>${cabMeses(meses)}</tr></thead><tbody>`;
   const fila = (et, fn, c = "") => `<tr class="${c}"><td>${et}</td>${meses.map((m) => { const v = fn(R.caja[m], m); return `<td class="prev ${cls(v)}">${num(v)}</td>`; }).join("")}</tr>`;
   const edit = (et, campo) => `<tr class="sub"><td>${et}</td>${meses.map((m) => `<td class="prev"><input data-sup="${campo}@${m}" value="${S[campo]?.[m] ? nf0.format(S[campo][m]) : ""}"></td>`).join("")}</tr>`;
   h += fila("Saldo inicial", (x) => x.inicial, "tot");
@@ -1041,8 +1215,8 @@ async function iniciar() {
   const anios = [...new Set(M.meses.map((m) => m.slice(0, 4)))];
   $("#selAnio").innerHTML = anios.map((a) => `<option value="${a}">${a}</option>`).join("") + `<option value="todo">Todo</option>`;
   $("#selAnio").value = anio;
-  $("#selAnio").onchange = (e) => { anio = e.target.value; pintar(); };
-  $$("#tabs button").forEach((b) => (b.onclick = () => { $$("#tabs button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); vista = b.dataset.v; pintar(); }));
+  $("#selAnio").onchange = (e) => { anio = e.target.value; resDesde = resHasta = null; pintar(); };
+  $$("#tabs button").forEach((b) => (b.onclick = () => { $$("#tabs button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); vista = b.dataset.v; quitarAmpliado(); pintar(); }));
   $("#btnGuardar").onclick = guardar;
   $("#btnMas").onclick = (e) => { e.stopPropagation(); $("#menuMas").classList.toggle("oculto"); };
   document.addEventListener("click", () => $("#menuMas").classList.add("oculto"));
