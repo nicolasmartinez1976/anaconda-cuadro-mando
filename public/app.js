@@ -1235,6 +1235,34 @@ let ajustesNuevos = false;
 AJUSTES.push(["2026-12-stock-pallets", () => {
   for (const [sid, st] of Object.entries(M.stock)) if (+st.producto && st.pallets == null && st.cajasPT == null && st.bolsasPT == null) st.bolsasPT = +st.producto;
 }]);
+// Formatos y stock de la hoja INVENTARIOS del Excel (último mes con datos: sep-26).
+// Film y cajas sin armar de los nachos son de ago-26 porque sep-26 está vacío.
+const INVENTARIO_SEP26 = {
+  "2701": { bpc: 12, cpp: 88, pt: 6893, film: 63524, cajas: 1050 },
+  "2703": { bpc: 12, cpp: 88, pt: 9385, film: 40983, cajas: 900 },
+  "2712": { bpc: 12, cpp: 88, pt: 4409, film: 6147, cajas: 1500 },
+  "2709": { bpc: 10, cpp: 64, pt: 353, film: 68603, cajas: 1227 },
+  "2715": { bpc: 10, cpp: 64, pt: 651, film: 57824, cajas: 869 },
+  "2705": { bpc: 10, cpp: 64, pt: 2622, film: 0, cajas: 0 },
+  "2704": { bpc: 14, cpp: 80, pt: 19126, film: 0, cajas: 0 },
+  "2706": { bpc: 12, cpp: 110, pt: 0, film: 0, cajas: 0 },
+};
+AJUSTES.push(["2026-12-inventario-sep26", () => {
+  for (const [sid, x] of Object.entries(INVENTARIO_SEP26)) {
+    const s = sku(sid); if (!s) continue;
+    s.udsCaja ||= x.bpc;
+    if (!(+s.cajasPallet > 0)) s.cajasPallet = x.cpp;
+    const st = (M.stock[sid] ||= {});
+    if (+st.producto || +st.film || +st.cajas) continue; // no pisar stock ya metido a mano
+    const bp = s.udsCaja * s.cajasPallet;
+    st.pallets = Math.floor(x.pt / bp);
+    st.cajasPT = Math.floor((x.pt - st.pallets * bp) / s.udsCaja);
+    st.bolsasPT = x.pt - st.pallets * bp - st.cajasPT * s.udsCaja;
+    st.film = x.film; st.cajas = x.cajas;
+    sincronizarStock(sid);
+  }
+  M.supuestos.fechaStock ||= "2026-09-30";
+}]);
 function aplicarAjustes() {
   M.ajustes ||= [];
   M.stock ||= {};
