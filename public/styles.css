@@ -201,3 +201,8 @@ body.con-ampliado::after { content: ""; position: fixed; inset: 0; background: r
 .canal-tabs button.acum { border-style: dashed; }
 .filtro-fechas .rapidos { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 @media (max-width: 1500px) { nav button { padding: 7px 6px; font-size: 12.5px; } }
+.seg { display: inline-flex; align-items: center; gap: 0; font-size: 13px; color: var(--ink-2); }
+.seg button { margin-left: -1px; border: 1px solid var(--line); background: var(--surface); padding: 5px 12px; font-size: 13px; color: var(--ink); }
+.seg button:nth-child(1) { margin-left: 8px; border-radius: 8px 0 0 8px; }
+.seg button:last-child { border-radius: 0 8px 8px 0; }
+.seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; position: relative; }

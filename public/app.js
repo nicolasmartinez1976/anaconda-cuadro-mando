@@ -561,13 +561,14 @@ function enlazarBarraObj() {
 }
 
 // Pestaña «Acumulado»: todos los canales juntos, solo lectura.
+let agrupAcum = "canal";
 function vObjAcumulado() {
   const prevMeses = M.meses.filter((m) => !esReal(m));
   const p12m = prevMeses.slice(0, 12);
   const realMeses = verReal ? M.meses.filter(esReal).slice(-verReal) : [];
   const nReal = realMeses.length;
   const tot = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
-  posPintado.objetivos = enlazarBarraObj;
+  posPintado.objetivos = () => { enlazarBarraObj(); $$("#fAgrup button").forEach((b) => (b.onclick = () => { agrupAcum = b.dataset.g; pintar(); })); };
   const fila = (cls, g, g2, fn, conTot = true) => {
     const rN = tot(realMeses.map(fn)), p12 = tot(p12m.map(fn)), pN = tot(prevMeses.slice(0, nReal).map(fn));
     if (conTot && !rN && !tot(prevMeses.map(fn))) return "";
@@ -586,27 +587,30 @@ function vObjAcumulado() {
   let h = `<h2>Objetivos de venta</h2>
   <p class="intro">Todos los canales juntos (€ sin IVA): total, acumulado del año y desglose por canal, familia y SKU. Es solo de consulta; los objetivos se cambian en la pestaña de cada canal.</p>
   ${tabsObjetivos(p12m, ACUM)}
-  <div class="barra">${checksReal()}</div>
+  <div class="barra"><span class="seg" id="fAgrup">Agrupar por ${[["canal", "Canal"], ["familia", "Familia"], ["sku", "SKU"]].map(([g, et]) => `<button class="${agrupAcum === g ? "on" : ""}" data-g="${g}">${et}</button>`).join("")}</span><span class="sep"></span>${checksReal()}</div>
   <div class="tabla-wrap"><table class="t obj"><thead>
   <tr><th class="g">Agrupación</th><th class="g2">Línea</th>${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}${nReal ? `<th class="anual">Real ${nReal} meses</th>` : ""}${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">objetivo</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">${nReal ? `Var. próx. ${nReal} m<br>vs real ${nReal} m` : "Var."}</th></tr>
   </thead><tbody>`;
   h += fila("sec", "Todos los canales", "Total", totalMes);
   h += fila("sub", "", "Acumulado del año", ytd, false);
-  h += fila("cli", "Por canal", "todos los canales", totalMes);
-  for (const c of M.canales) {
-    h += fila("sub canal", "", esc(c.nombre), (m) => ventasCanal(c.id, m));
+  const famRow = (f, et, fn) => fila("sub fam", "", `<span class="fam-dot" style="background:${famColor(f)}"></span>${et}`, fn);
+  if (agrupAcum === "canal") {
+    for (const c of M.canales) {
+      const filasFam = fams.map((f) => famRow(f, esc(f), (m) => famCanal(c.id, f, m))).join("");
+      h += fila("cli", esc(c.nombre), "por familia", (m) => ventasCanal(c.id, m)) + filasFam;
+    }
+  } else if (agrupAcum === "familia") {
+    for (const f of fams) {
+      const filasCanal = M.canales.map((c) => fila("sub", "", esc(c.nombre), (m) => famCanal(c.id, f, m))).join("");
+      if (!filasCanal) continue;
+      h += fila("cli", `<span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}`, "por canal", (m) => R.meses[m].familias[f] || 0) + filasCanal;
+    }
+  } else {
+    h += fila("cli", "Por SKU", "todos los canales (solo previsión)", (m) => (esReal(m) ? 0 : totalMes(m)));
+    for (const s of M.skus.filter((x) => x.activo !== false)) h += fila("sub", "", skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`), (m) => (esReal(m) ? 0 : R.meses[m].skus[s.id]?.ventas || 0));
   }
-  for (const c of M.canales) {
-    const filasFam = fams.map((f) => fila("sub fam", "", `<span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}`, (m) => famCanal(c.id, f, m))).join("");
-    if (!filasFam) continue;
-    h += fila("cli", esc(c.nombre), "por familia", (m) => ventasCanal(c.id, m)) + filasFam;
-  }
-  h += fila("cli", "Por familia", "todos los canales", totalMes);
-  for (const f of fams) h += fila("sub fam", "", `<span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}`, (m) => R.meses[m].familias[f] || 0);
-  h += fila("cli", "Por SKU", "todos los canales (solo previsión)", (m) => (esReal(m) ? 0 : totalMes(m)));
-  for (const s of M.skus.filter((x) => x.activo !== false)) h += fila("sub", "", skuEt(s, `${esc(s.id)} · ${esc(s.nombre)}`), (m) => (esReal(m) ? 0 : R.meses[m].skus[s.id]?.ventas || 0));
   h += `</tbody></table></div>
-  <p class="nota">«Acumulado del año» suma desde enero de cada año. Lo real por familia existe desde may-26 y no hay histórico real por SKU. Haz clic en una fila de agrupación para plegarla o desplegarla.</p>`;
+  <p class="nota">«Acumulado del año» suma desde enero de cada año. Lo real por familia existe desde may-26 y no hay histórico real por SKU. Con «Agrupar por» eliges ver el desglose por canal (y familias dentro), por familia (y canales dentro) o por SKU. Haz clic en una fila de agrupación para plegarla o desplegarla.</p>`;
   return h;
 }
 
