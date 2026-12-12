@@ -329,6 +329,29 @@
     "ven": 0
    },
    "pvp": 2.41
+  },
+  {
+   "id": "BLACK",
+   "nombre": "Black Nachos",
+   "familia": "Nachos",
+   "activo": true,
+   "udsCaja": 10,
+   "costes": {
+    "material": 0,
+    "logistica": 0,
+    "film": 0,
+    "caja": 0
+   },
+   "precios": {
+    "exp": 0,
+    "del": 0,
+    "dis": 0,
+    "ret": 0,
+    "hor": 0,
+    "onl": 0,
+    "ven": 0
+   },
+   "pvp": 0
   }
  ],
  "real": {
@@ -2048,19 +2071,7 @@
   },
   "ret|General|2706": {
    "2026-11": 141.96,
-   "2026-12": 154.46,
-   "2027-01": 177.91,
-   "2027-02": 178.33,
-   "2027-03": 195.24,
-   "2027-04": 202.84,
-   "2027-05": 210.81,
-   "2027-06": 219.16,
-   "2027-07": 227.91,
-   "2027-08": 227.91,
-   "2027-09": 227.91,
-   "2027-10": 227.91,
-   "2027-11": 227.91,
-   "2027-12": 227.91
+   "2026-12": 154.46
   },
   "ret|General|NAM": {
    "2026-11": 22829.28,
@@ -3261,6 +3272,11 @@
    "producto": 0,
    "film": 0,
    "cajas": 0
+  },
+  "BLACK": {
+   "producto": 0,
+   "film": 0,
+   "cajas": 0
   }
  },
  "comprasHistoricas": [],
@@ -3281,5 +3297,9 @@
    "2026-11": 87384.35
   },
   "notas": "Importes sin IVA. Cobros/pagos conocidos de nov-26: facturas emitidas pendientes y pagos de compras y deudas de estructura según el Excel."
- }
+ },
+ "ajustes": [
+  "2026-12-coco-fuera-2027",
+  "2026-12-alta-black-nachos"
+ ]
 }

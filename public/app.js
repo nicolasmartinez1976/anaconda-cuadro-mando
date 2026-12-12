@@ -943,6 +943,34 @@ function migrar() {
   for (const c of M.canales) { M.clientes[c.id] ||= []; if (!M.clientes[c.id].includes("General")) M.clientes[c.id].unshift("General"); }
   for (const kk of Object.keys(M.objetivosEur)) { const [cid, cli] = kk.split("|"); if (M.clientes[cid] && !M.clientes[cid].includes(cli)) M.clientes[cid].push(cli); }
   M.facturacionClientes ||= {};
+  aplicarAjustes();
+}
+
+// Cambios de catálogo pedidos por dirección. Cada uno se aplica una sola vez por modelo
+// (queda anotado en M.ajustes), así que después se puede volver a editar a mano.
+const AJUSTES = [
+  ["2026-12-coco-fuera-2027", () => {
+    // Coco Chips (2706) deja de venderse en 2027: se borran sus objetivos desde enero de 2027.
+    for (const [kk, serie] of Object.entries(M.objetivosEur)) {
+      if (kk.split("|")[2] !== "2706") continue;
+      for (const m of Object.keys(serie)) if (m >= "2027-01") delete serie[m];
+      if (!Object.keys(serie).length) delete M.objetivosEur[kk];
+    }
+  }],
+  ["2026-12-alta-black-nachos", () => {
+    // Nueva referencia Black Nachos, aún sin costes ni precios (pendiente de información).
+    if (sku("BLACK") || M.skus.some((s) => /black\s*nachos/i.test(s.nombre))) return;
+    M.skus.push({ id: "BLACK", nombre: "Black Nachos", familia: "Nachos", activo: true, udsCaja: 10,
+      costes: { material: 0, logistica: 0, film: 0, caja: 0 },
+      precios: Object.fromEntries(M.canales.map((c) => [c.id, 0])), pvp: 0 });
+    M.stock.BLACK ||= { producto: 0, film: 0, cajas: 0 };
+  }],
+];
+let ajustesNuevos = false;
+function aplicarAjustes() {
+  M.ajustes ||= [];
+  M.stock ||= {};
+  for (const [id, fn] of AJUSTES) if (!M.ajustes.includes(id)) { fn(); M.ajustes.push(id); ajustesNuevos = true; }
 }
 
 async function iniciar() {
@@ -968,16 +996,16 @@ async function iniciar() {
     if (a === "excel") exportarExcel();
     if (a === "json") descargar(`anaconda-cmi-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(M, null, 1));
     if (a === "importar") $("#fileJson").click();
-    if (a === "semilla" && confirm("Se cargarán los datos del Excel original. Tus cambios no se pierden hasta que pulses Guardar (y las versiones anteriores quedan en el historial). ¿Seguir?")) { M = await cargar("?semilla=1"); cambio(); }
+    if (a === "semilla" && confirm("Se cargarán los datos del Excel original. Tus cambios no se pierden hasta que pulses Guardar (y las versiones anteriores quedan en el historial). ¿Seguir?")) { M = await cargar("?semilla=1"); migrar(); cambio(); }
     if (a === "historial") {
       const lista = await cargar("?historial=1");
       abrirModal(`<h3>Versiones guardadas</h3><p class="nota">Cada vez que guardas, la versión anterior queda aquí. Abrir una versión la carga en pantalla; no se guarda hasta que pulses Guardar.</p>
       ${lista.length ? `<ul class="alertas">${lista.map((v) => `<li><span>${esc(v.replace(/T(\d\d)-(\d\d)-(\d\d)-\d+Z/, " $1:$2 UTC"))}</span><span class="sep"></span><button class="sec peq" data-ver="${esc(v)}">Abrir</button></li>`).join("")}</ul>` : "<p>Todavía no hay versiones anteriores.</p>"}
       <div class="pie-modal"><button class="sec" onclick="cerrarModal()">Cerrar</button></div>`);
-      $$("[data-ver]").forEach((x) => (x.onclick = async () => { M = await cargar("?version=" + encodeURIComponent(x.dataset.ver)); cerrarModal(); cambio(); }));
+      $$("[data-ver]").forEach((x) => (x.onclick = async () => { M = await cargar("?version=" + encodeURIComponent(x.dataset.ver)); migrar(); cerrarModal(); cambio(); }));
     }
   }));
-  marcar(false);
+  marcar(ajustesNuevos); // si se acaban de aplicar cambios de catálogo, quedan pendientes de guardar
   pintar();
 }
 iniciar();
