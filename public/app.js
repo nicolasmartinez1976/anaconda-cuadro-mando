@@ -8,6 +8,10 @@ let R = null;            // resultados calculados
 let sucio = false;
 let vista = "resumen";
 let anio = "2026";
+let esAdmin = false;     // solo los administradores cambian los datos reales (también lo controla el servidor)
+const PROTEGIDOS = ["real", "ultimoReal", "facturacionClientes"];
+// Al cargar otra versión o el Excel original, un no administrador conserva los datos reales actuales.
+function conservarReales(nuevo) { if (!esAdmin && M) for (const k of PROTEGIDOS) nuevo[k] = M[k]; return nuevo; }
 const charts = {};
 const COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 const MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -219,7 +223,9 @@ async function guardar() {
     if (r.status === 401) throw new Error("tu sesión ha caducado. Abre esta web en otra pestaña, vuelve a entrar y después pulsa Guardar aquí otra vez (tus cambios siguen en esta pestaña).");
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
-    M.guardado = j.guardado; marcar(false);
+    M.guardado = j.guardado;
+    if (j.reales) { Object.assign(M, j.reales); R = calcular(); pintar(); }
+    marcar(false);
   } catch (e) { alert("No se ha podido guardar: " + e.message); b.disabled = false; }
   b.textContent = "Guardar";
 }
@@ -1292,7 +1298,9 @@ function vEstructura() {
 function vReales() {
   const meses = M.meses.filter(esReal).filter((m) => anio === "todo" || m.startsWith(anio));
   const siguiente = M.meses.find((m) => !esReal(m));
+  const ed = esAdmin;
   posPintado.reales = () => {
+    if (!ed) return;
     $$("input[data-re]").forEach((i) => i.addEventListener("change", () => {
       const [m, cid, campo] = i.dataset.re.split(".");
       const d = (M.real[m] ||= { canales: {}, estructura: {}, familias: {} });
@@ -1312,17 +1320,18 @@ function vReales() {
     });
   };
   let h = `<h2>Datos reales</h2><p class="intro">Ventas, coste de producto y gastos de canal de los meses cerrados. Último mes real: <b>${etMes(M.ultimoReal)}</b>. Cuando cierres un mes, ese mes deja de calcularse con los objetivos y pasa a usar las cifras de aquí.</p>
-  <div class="barra">${siguiente ? `<button class="prim" id="btnCerrar">Cerrar ${etMes(siguiente)} como mes real</button>` : ""}</div>`;
+  ${ed ? "" : `<p class="aviso-ro">🔒 Solo lectura. Los datos reales los carga dirección cuando contabilidad los facilita; el resto de pestañas se pueden editar.</p>`}
+  <div class="barra">${ed && siguiente ? `<button class="prim" id="btnCerrar">Cerrar ${etMes(siguiente)} como mes real</button>` : ""}</div>`;
   if (!meses.length) return h + `<p class="nota">No hay meses reales en el periodo elegido.</p>`;
   h += `<div class="tabla-wrap"><table class="t"><thead><tr><th>Canal · concepto</th>${cabMeses(meses)}</tr></thead><tbody>`;
   const campos = [["ventas", "Ventas"], ["coste", "Coste de producto"], ["portes", "Portes"], ["marketing", "Marketing"], ["otros", "Otros gastos"]];
   for (const c of M.canales) {
     h += `<tr class="sec"><td>${esc(c.nombre)}</td>${meses.map(() => "<td></td>").join("")}</tr>`;
-    for (const [f, n] of campos) h += `<tr class="sub"><td>${n}</td>${meses.map((m) => { const v = M.real[m]?.canales?.[c.id]?.[f] || 0; return `<td><input data-re="${m}.${c.id}.${f}" value="${v ? nf0.format(v) : ""}"></td>`; }).join("")}</tr>`;
+    for (const [f, n] of campos) h += `<tr class="sub"><td>${n}</td>${meses.map((m) => { const v = M.real[m]?.canales?.[c.id]?.[f] || 0; return ed ? `<td><input data-re="${m}.${c.id}.${f}" value="${v ? nf0.format(v) : ""}"></td>` : `<td>${num(v)}</td>`; }).join("")}</tr>`;
   }
   h += `<tr class="sec"><td>Fuera de canal</td>${meses.map(() => "<td></td>").join("")}</tr>`;
   for (const [f, n] of [["otrosIngresos", "Otros ingresos"], ["otrosCostes", "Otros costes (muestras…)"], ["otrosGastosExpl", "Otros gastos de explotación"]])
-    h += `<tr class="sub"><td>${n}</td>${meses.map((m) => { const v = M.real[m]?.[f] || 0; return `<td><input data-re="${m}._.${f}" value="${v ? nf0.format(v) : ""}"></td>`; }).join("")}</tr>`;
+    h += `<tr class="sub"><td>${n}</td>${meses.map((m) => { const v = M.real[m]?.[f] || 0; return ed ? `<td><input data-re="${m}._.${f}" value="${v ? nf0.format(v) : ""}"></td>` : `<td>${num(v)}</td>`; }).join("")}</tr>`;
   h += `<tr class="tot"><td>EBITDA</td>${meses.map((m) => `<td class="${cls(R.meses[m].ebitda)}">${num(R.meses[m].ebitda)}</td>`).join("")}</tr>`;
   h += `<tr class="pct"><td>EBITDA según el Excel</td>${meses.map((m) => `<td>${num(M.real[m]?.ebitdaExcel)}</td>`).join("")}</tr>`;
   h += `</tbody></table></div><p class="nota">La estructura real de cada mes se ve en «Estructura». El detalle por familia de los meses reales se conserva del Excel.</p>`;
@@ -1441,26 +1450,26 @@ async function iniciar() {
   $("#selAnio").onchange = (e) => { anio = e.target.value; resDesde = resHasta = null; pintar(); };
   $$("#tabs button").forEach((b) => (b.onclick = () => { $$("#tabs button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); vista = b.dataset.v; quitarAmpliado(); pintar(); }));
   $("#btnGuardar").onclick = guardar;
-  fetch("/api/yo", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j) $("#usuario").textContent = j.email; }).catch(() => {});
+  try { const r = await fetch("/api/yo", { cache: "no-store" }); const j = r.ok ? await r.json() : null; if (j) { $("#usuario").textContent = j.email + (j.admin ? " · administrador" : ""); esAdmin = !!j.admin; } } catch {}
   $("#btnMas").onclick = (e) => { e.stopPropagation(); $("#menuMas").classList.toggle("oculto"); };
   document.addEventListener("click", () => $("#menuMas").classList.add("oculto"));
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") cerrarModal(); });
   $("#fileJson").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { const j = JSON.parse(await f.text()); if (!j.skus || !j.meses) throw new Error("no es un modelo"); M = j; cambio(); } catch (err) { alert("Archivo no válido: " + err.message); }
+    try { const j = JSON.parse(await f.text()); if (!j.skus || !j.meses) throw new Error("no es un modelo"); M = conservarReales(j); cambio(); } catch (err) { alert("Archivo no válido: " + err.message); }
   };
   $$("#menuMas button").forEach((b) => (b.onclick = async () => {
     const a = b.dataset.a;
     if (a === "excel") exportarExcel();
     if (a === "json") descargar(`anaconda-cmi-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(M, null, 1));
     if (a === "importar") $("#fileJson").click();
-    if (a === "semilla" && confirm("Se cargarán los datos del Excel original. Tus cambios no se pierden hasta que pulses Guardar (y las versiones anteriores quedan en el historial). ¿Seguir?")) { M = await cargar("?semilla=1"); migrar(); cambio(); }
+    if (a === "semilla" && confirm("Se cargarán los datos del Excel original. Tus cambios no se pierden hasta que pulses Guardar (y las versiones anteriores quedan en el historial). ¿Seguir?")) { M = conservarReales(await cargar("?semilla=1")); migrar(); cambio(); }
     if (a === "historial") {
       const lista = await cargar("?historial=1");
       abrirModal(`<h3>Versiones guardadas</h3><p class="nota">Cada vez que guardas, la versión anterior queda aquí. Abrir una versión la carga en pantalla; no se guarda hasta que pulses Guardar.</p>
       ${lista.length ? `<ul class="alertas">${lista.map((v) => `<li><span>${esc(v.replace(/T(\d\d)-(\d\d)-(\d\d)-\d+Z/, " $1:$2 UTC"))}</span><span class="sep"></span><button class="sec peq" data-ver="${esc(v)}">Abrir</button></li>`).join("")}</ul>` : "<p>Todavía no hay versiones anteriores.</p>"}
       <div class="pie-modal"><button class="sec" onclick="cerrarModal()">Cerrar</button></div>`);
-      $$("[data-ver]").forEach((x) => (x.onclick = async () => { M = await cargar("?version=" + encodeURIComponent(x.dataset.ver)); migrar(); cerrarModal(); cambio(); }));
+      $$("[data-ver]").forEach((x) => (x.onclick = async () => { M = conservarReales(await cargar("?version=" + encodeURIComponent(x.dataset.ver))); migrar(); cerrarModal(); cambio(); }));
     }
   }));
   marcar(ajustesNuevos); // si se acaban de aplicar cambios de catálogo, quedan pendientes de guardar

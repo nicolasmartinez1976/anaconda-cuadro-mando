@@ -57,7 +57,10 @@ export default async (req, context) => {
     if (ruta.startsWith("/api/")) return json({ error: "Sesión caducada: vuelve a entrar" }, 401);
     return new Response(null, { status: 302, headers: { location: "/login.html?volver=" + encodeURIComponent(ruta + url.search), "cache-control": "no-store" } });
   }
-  if (ruta === "/api/yo") return json({ email: s.e });
+  if (ruta === "/api/yo") {
+    const admins = (env("CMI_ADMINS") || "nicolas.martinez.1976@gmail.com").split(",").map((x) => x.trim().toLowerCase());
+    return json({ email: s.e, admin: admins.includes(String(s.e).toLowerCase()) });
+  }
 
   const res = await context.next();
   if (s.x - Date.now() / 1000 < RENOVAR) {
