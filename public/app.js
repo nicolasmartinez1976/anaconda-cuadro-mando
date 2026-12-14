@@ -20,7 +20,7 @@ const CONCEPTOS = { material: "Material", logistica: "Logística", film: "Film",
 const FAM_COLOR = { "Palomitas": "#c94f8c", "Popped": "#e07a1f", "Nachos": "#a3253a", "Guisantos": "#c99a06", "Popped Ametller": "#2e8b47", "Ñam": "#2f6db5", "Coco": "#9a5530" };
 const FAM_ORDEN = Object.keys(FAM_COLOR);
 const famColor = (f) => FAM_COLOR[f] || "#8c8c86";
-const IMG_SKUS = new Set(["2701", "2703", "2712", "2709", "2715", "2705", "2704"]);
+const IMG_SKUS = new Set(["2701", "2703", "2712", "2709", "2715", "2705", "2704", "BLACK"]);
 const imgSku = (s) => s.img || (IMG_SKUS.has(s.id) ? `img/sku-${s.id}.webp` : null);
 const iniciales = (t) => String(t).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 function thumb(s, cls = "thumb") {
