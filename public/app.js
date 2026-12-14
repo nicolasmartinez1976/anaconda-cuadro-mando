@@ -21,7 +21,15 @@ const FAM_COLOR = { "Palomitas": "#c94f8c", "Popped": "#e07a1f", "Nachos": "#a32
 const FAM_ORDEN = Object.keys(FAM_COLOR);
 const famColor = (f) => FAM_COLOR[f] || "#8c8c86";
 const IMG_SKUS = new Set(["2701", "2703", "2712", "2709", "2715", "2705", "2704", "BLACK"]);
-const imgSku = (s) => s.img || (IMG_SKUS.has(s.id) ? `img/sku-${s.id}.webp` : null);
+// Productos dados de alta en la web pueden tener otro código: se reconocen también por nombre.
+const IMG_NOMBRES = { "black nachos": "BLACK" };
+const normNombre = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const imgSku = (s) => {
+  if (s.img) return s.img;
+  if (IMG_SKUS.has(String(s.id))) return `img/sku-${s.id}.webp`;
+  const porNombre = IMG_NOMBRES[normNombre(s.nombre)];
+  return porNombre ? `img/sku-${porNombre}.webp` : null;
+};
 const iniciales = (t) => String(t).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 function thumb(s, cls = "thumb") {
   const src = imgSku(s);
