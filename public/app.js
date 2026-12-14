@@ -216,6 +216,7 @@ async function guardar() {
   const b = $("#btnGuardar"); b.disabled = true; b.textContent = "Guardando…";
   try {
     const r = await fetch("/api/modelo", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(M) });
+    if (r.status === 401) throw new Error("tu sesión ha caducado. Abre esta web en otra pestaña, vuelve a entrar y después pulsa Guardar aquí otra vez (tus cambios siguen en esta pestaña).");
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
     M.guardado = j.guardado; marcar(false);
@@ -1299,6 +1300,7 @@ async function iniciar() {
   $("#selAnio").onchange = (e) => { anio = e.target.value; resDesde = resHasta = null; pintar(); };
   $$("#tabs button").forEach((b) => (b.onclick = () => { $$("#tabs button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); vista = b.dataset.v; quitarAmpliado(); pintar(); }));
   $("#btnGuardar").onclick = guardar;
+  fetch("/api/yo", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j) $("#usuario").textContent = j.email; }).catch(() => {});
   $("#btnMas").onclick = (e) => { e.stopPropagation(); $("#menuMas").classList.toggle("oculto"); };
   document.addEventListener("click", () => $("#menuMas").classList.add("oculto"));
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") cerrarModal(); });

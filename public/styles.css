@@ -209,3 +209,8 @@ body.con-ampliado::after { content: ""; position: fixed; inset: 0; background: r
 table.t.stock tr.grupo-cab th { position: static; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); border-bottom: 0; padding-bottom: 0; }
 table.t.stock th.gc { border-left: 1px solid var(--line); }
 table.t.stock input { text-align: right; }
+
+.menu .menu-usuario { padding: 8px 12px 2px; font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line-2); margin-top: 4px; }
+.menu .menu-salir { display: block; padding: 6px 12px 8px; font-size: 13px; color: var(--bad); text-decoration: none; }
+.menu .menu-salir:hover { background: var(--line-2); }
+.menu-usuario:empty { display: none; }

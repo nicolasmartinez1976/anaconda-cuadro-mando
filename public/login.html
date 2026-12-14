@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anaconda · Acceso</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #faf7f1; color: #191919;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; font-size: 14px; }
+  .franja { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: #5a3420; }
+  form { width: min(360px, 92vw); background: #fff; border: 1px solid #e4e4de; border-radius: 12px; padding: 28px 26px; display: grid; gap: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
+  img { width: 170px; justify-self: center; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 15px; text-align: center; color: #5f5f5a; font-weight: 500; }
+  label { display: grid; gap: 5px; font-size: 12px; color: #5f5f5a; }
+  input { font: inherit; padding: 9px 10px; border: 1px solid #e4e4de; border-radius: 8px; }
+  input:focus { outline: 2px solid #f2e8dd; border-color: #5a3420; }
+  button { font: inherit; background: #5a3420; color: #fff; border: 0; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  .error { color: #b42323; background: #fbe9e9; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+<div class="franja"></div>
+<form id="f">
+  <img src="img/logo.webp" alt="Anaconda · Wild natural snacks">
+  <h1>Cuadro de mando integral</h1>
+  <label>Email <input id="email" type="email" autocomplete="username" required autofocus></label>
+  <label>Contraseña <input id="password" type="password" autocomplete="current-password" required></label>
+  <div id="err" class="error oculto"></div>
+  <button id="btn">Entrar</button>
+</form>
+<script>
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btn"), err = document.getElementById("err");
+    btn.disabled = true; btn.textContent = "Entrando…"; err.classList.add("oculto");
+    try {
+      const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: document.getElementById("email").value, password: document.getElementById("password").value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "No se ha podido entrar");
+      const v = new URLSearchParams(location.search).get("volver");
+      location.href = v && v.startsWith("/") && !v.startsWith("//") ? v : "/";
+    } catch (x) {
+      err.textContent = x.message; err.classList.remove("oculto");
+      btn.disabled = false; btn.textContent = "Entrar";
+    }
+  };
+</script>
+</body>
+</html>
