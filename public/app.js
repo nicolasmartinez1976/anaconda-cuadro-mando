@@ -486,13 +486,13 @@ function vPyG() {
   const meses = ventana ? [...realMeses, ...prevMeses] : mesesPeriodo();
   const nReal = realMeses.length;
   const anual = !ventana && anio !== "todo";
-  const aR = agregado(realMeses), aP = agregado(prevMeses), aPN = agregado(prevMeses.slice(0, nReal));
+  const aR = agregado(realMeses), aP = agregado(prevMeses);
   posPintado.pyg = () => {
     $("#gReal3").onchange = (e) => { verGestion = e.target.checked ? 3 : 0; pintar(); };
     $("#gReal").onchange = (e) => { verGestion = e.target.checked ? 12 : 0; pintar(); };
   };
   const suma = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
-  // o.tot(vals, mesesDelTramo) calcula el total de un tramo; o.var: "pp" (ratios) o null (sin variación)
+  // o.tot(mesesDelTramo) calcula el total de un tramo (ratios sobre las ventas del tramo)
   const fila = (et, fn, o = {}) => {
     const vals = meses.map((m) => fn(R.meses[m], m));
     const f = o.fmt || num;
@@ -502,18 +502,15 @@ function vPyG() {
     if (!ventana) {
       return `<tr class="${o.c || ""}"><td>${et}</td>${vals.map((v, i) => td(v, meses[i])).join("")}${anual ? tdTot(totDe(meses)) : ""}</tr>`;
     }
-    const tR = totDe(realMeses), tP = totDe(prevMeses), tPN = totDe(prevMeses.slice(0, nReal));
-    let vr = "–";
-    if (o.var === "pp") { if (tR != null && tPN != null) vr = ((tPN - tR) * 100).toFixed(1).replace(".", ",") + " p.p."; }
-    else if (o.var !== null && tR && tPN != null) vr = pctS(tPN / Math.abs(tR) - (tR < 0 ? -1 : 1));
-    return `<tr class="${o.c || ""}"><td>${et}</td>${realMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tR)}${prevMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tP)}<td class="anual">${vr}</td></tr>`;
+    const tR = totDe(realMeses), tP = totDe(prevMeses);
+    return `<tr class="${o.c || ""}"><td>${et}</td>${realMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tR)}${prevMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tP)}</tr>`;
   };
-  const ratio = (num_, den) => (ms) => { const a = ms === realMeses ? aR : ms === prevMeses ? aP : ms.length === nReal && ms[0] === prevMeses[0] ? aPN : agregado(ms); return a[den] ? a[num_] / a[den] : null; };
-  const sinTot = { tot: () => null, var: null };
+  const ratio = (num_, den) => (ms) => { const a = ms === realMeses ? aR : ms === prevMeses ? aP : agregado(ms); return a[den] ? a[num_] / a[den] : null; };
+  const sinTot = { tot: () => null };
   const cab = ventana
-    ? `${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}<th class="anual">Real ${nReal} meses</th>${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">prev.</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">Var. próx. ${nReal} m<br>vs real ${nReal} m</th>`
+    ? `${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}<th class="anual">Real ${nReal} meses</th>${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">prev.</span></th>`).join("")}<th class="anual">Próximos 12 meses</th>`
     : cabMeses(meses, anual ? `<th class="anual">Total ${anio}</th>` : "");
-  let h = `<h2>Cuadro de gestión</h2><p class="intro">${ventana ? `Últimos ${nReal} meses reales (en gris) frente a los próximos 12 meses de previsión (en azul claro), con su total y la variación de los ${nReal} primeros meses previstos frente a los ${nReal} últimos reales. No depende del año elegido arriba.` : "Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal."}</p>
+  let h = `<h2>Cuadro de gestión</h2><p class="intro">${ventana ? `Últimos ${nReal} meses reales (en gris) y próximos 12 meses de previsión (en azul claro), cada tramo con su total. No depende del año elegido arriba. La comparación entre lo real y la previsión está en «Objetivos» → «Real vs previsión».` : "Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal."}</p>
   <div class="barra"><label><input type="checkbox" id="gReal3" ${verGestion === 3 ? "checked" : ""}> Ver últimos 3 meses reales</label>
     <label><input type="checkbox" id="gReal" ${verGestion === 12 ? "checked" : ""}> Ver últimos 12 meses reales</label>${ventana ? "" : `<span class="mini">Sin marcar, se muestra el año elegido arriba.</span>`}</div>
   <div class="tabla-wrap"><table class="t${ventana ? " gest" : ""}"><thead><tr><th>Concepto</th>${cab}</tr></thead><tbody>`;
@@ -522,21 +519,21 @@ function vPyG() {
   h += fila("Otros ingresos (Ñam directo, transporte…)", (r) => r.otrosIngresos, { c: "sub" });
   h += fila("Coste de producto", (r) => r.coste);
   h += fila("Margen bruto", (r) => r.mb, { c: "tot", signo: 1 });
-  h += fila("% margen bruto", (r) => r.pctMb, { c: "pct", fmt: pctS, tot: ratio("mb", "ventas"), var: "pp" });
+  h += fila("% margen bruto", (r) => r.pctMb, { c: "pct", fmt: pctS, tot: ratio("mb", "ventas") });
   h += fila("Gastos de explotación de canal", (r) => r.gastosExpl);
   h += fila("Portes", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].portes || 0), 0) + r.otrosGastosExpl, { c: "sub" });
   h += fila("Marketing", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].marketing || 0), 0), { c: "sub" });
   h += fila("Otros", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].otros || 0), 0), { c: "sub" });
   h += fila("Margen neto de explotación", (r) => r.mn, { c: "tot", signo: 1 });
-  h += fila("% margen neto", (r) => r.pctMn, { c: "pct", fmt: pctS, tot: ratio("mn", "ventas"), var: "pp" });
+  h += fila("% margen neto", (r) => r.pctMn, { c: "pct", fmt: pctS, tot: ratio("mn", "ventas") });
   h += fila("Estructura", (r) => r.estructura);
   h += fila("EBITDA", (r) => r.ebitda, { c: "tot", signo: 1 });
-  h += fila("% EBITDA", (r) => r.pctEbitda, { c: "pct", fmt: pctS, tot: ratio("ebitda", "ventas"), var: "pp" });
+  h += fila("% EBITDA", (r) => r.pctEbitda, { c: "pct", fmt: pctS, tot: ratio("ebitda", "ventas") });
   let acc = 0;
   h += fila("EBITDA acumulado", (r) => (acc += r.ebitda), { c: "pct", signo: 1, ...sinTot });
   h += fila("Punto de equilibrio (ventas/mes)", (r) => r.equilibrio, { c: "pct", ...sinTot });
   h += `</tbody></table></div>`;
-  if (ventana) h += `<p class="nota">«Real ${nReal} meses» y «Próximos 12 meses» suman cada tramo; los porcentajes se calculan sobre las ventas del tramo. La variación compara los ${nReal} primeros meses previstos con los ${nReal} últimos reales (en los porcentajes, diferencia en puntos). «EBITDA acumulado» acumula desde la primera columna visible.</p>`;
+  if (ventana) h += `<p class="nota">«Real ${nReal} meses» y «Próximos 12 meses» suman cada tramo; los porcentajes se calculan sobre las ventas del tramo. «EBITDA acumulado» acumula desde la primera columna visible.</p>`;
   return h;
 }
 
@@ -575,20 +572,22 @@ function vCanales() {
 let filtroCanal = null;
 let verReal = 12; // 0 = sin histórico, 3 o 12 = últimos meses reales
 const ACUM = "__acum";
+const COMP = "__comp";
 const GENERAL = "General";
 const claveObj = (cid, cli, sid) => `${cid}|${cli}|${sid}`;
 const facturado = (cli) => M.facturacionClientes?.[cli] ?? null;
 
 function tabsObjetivos(p12m, sel) {
   const totCanal = (cid) => p12m.reduce((s, m) => s + R.meses[m].canales[cid].ventas, 0);
-  return `<div class="canal-tabs" id="fCanalTabs">${M.canales.map((x) => `<button data-c="${x.id}" class="${x.id === sel ? "on" : ""}">${esc(x.nombre)}<span>${k(totCanal(x.id))} próx. 12 m</span></button>`).join("")}<button data-c="${ACUM}" class="acum ${sel === ACUM ? "on" : ""}">Acumulado<span>${k(M.canales.reduce((a, x) => a + totCanal(x.id), 0))} próx. 12 m</span></button></div>`;
+  return `<div class="canal-tabs" id="fCanalTabs">${M.canales.map((x) => `<button data-c="${x.id}" class="${x.id === sel ? "on" : ""}">${esc(x.nombre)}<span>${k(totCanal(x.id))} próx. 12 m</span></button>`).join("")}<button data-c="${ACUM}" class="acum ${sel === ACUM ? "on" : ""}">Acumulado<span>${k(M.canales.reduce((a, x) => a + totCanal(x.id), 0))} próx. 12 m</span></button>${(() => { const y = anioComp(); if (!y) return ""; const r12 = M.meses.filter(esReal).slice(-12).reduce((a, m) => a + ventasRealesCanales(m), 0); const oy = M.meses.filter((m) => m.startsWith(y)).reduce((a, m) => a + M.canales.reduce((t, x) => t + objCanal(x.id, m), 0), 0); return `<button data-c="${COMP}" class="acum comp ${sel === COMP ? "on" : ""}">Real vs previsión ${y}<span>${r12 ? pctS(oy / r12 - 1) + " vs últimos 12 m reales" : k(oy) + " objetivo"}</span></button>`; })()}</div>`;
 }
 const checksReal = () => `<label><input type="checkbox" id="fReal3" ${verReal === 3 ? "checked" : ""}> Ver últimos 3 meses reales</label>
     <label><input type="checkbox" id="fReal" ${verReal === 12 ? "checked" : ""}> Ver últimos 12 meses reales</label>`;
 function enlazarBarraObj() {
   $$("#fCanalTabs button").forEach((b) => (b.onclick = () => { filtroCanal = b.dataset.c; pintar(); }));
-  $("#fReal").onchange = (e) => { verReal = e.target.checked ? 12 : 0; pintar(); };
-  $("#fReal3").onchange = (e) => { verReal = e.target.checked ? 3 : 0; pintar(); };
+  const f12 = $("#fReal"), f3 = $("#fReal3");
+  if (f12) f12.onchange = (e) => { verReal = e.target.checked ? 12 : 0; pintar(); };
+  if (f3) f3.onchange = (e) => { verReal = e.target.checked ? 3 : 0; pintar(); };
 }
 
 // Pestaña «Acumulado»: todos los canales juntos, solo lectura.
@@ -645,9 +644,124 @@ function vObjAcumulado() {
   return h;
 }
 
+// Pestaña «Real vs previsión»: lo que ha pasado (meses reales) frente a los objetivos del año de previsión.
+// Solo vive aquí; el cuadro de gestión muestra real y previsión sin compararlos.
+let anioCompSel = null, canalComp = "todos";
+// Objetivo en € de un canal en un mes, tal como lo puso el director comercial (también en meses ya cerrados).
+function objCanal(cid, m, fam = null) {
+  let v = 0;
+  for (const [kk, serie] of Object.entries(M.objetivosEur)) {
+    const [c2, , sid] = kk.split("|"); if (c2 !== cid) continue;
+    const s = sku(sid); if (!s || s.activo === false || (fam && s.familia !== fam)) continue;
+    v += +serie[m] || 0;
+  }
+  return v;
+}
+const ventasRealesCanales = (m) => M.canales.reduce((a, c) => a + (M.real[m]?.canales?.[c.id]?.ventas || 0), 0);
+// Años completos con objetivos en casi todos sus meses (deja fuera 2026, que solo tiene previsión en nov y dic).
+const aniosComp = () => [...new Set(M.meses.map((m) => m.slice(0, 4)))].filter((y) => { const ms = M.meses.filter((m) => m.startsWith(y)); return ms.length === 12 && ms.filter((m) => M.canales.some((c) => objCanal(c.id, m))).length >= 10; });
+function anioComp() {
+  const ys = aniosComp(); if (!ys.length) return null;
+  if (anioCompSel && ys.includes(anioCompSel)) return anioCompSel;
+  return ys.includes("2027") ? "2027" : ys.find((y) => y > M.ultimoReal.slice(0, 4)) || ys[ys.length - 1];
+}
+function vObjComparativa() {
+  const y = anioComp();
+  if (!y) return `<h2>Real vs previsión</h2><p class="intro">No hay ningún año completo con objetivos de venta.</p>`;
+  const mesesY = M.meses.filter((m) => m.startsWith(y));
+  const real12 = M.meses.filter(esReal).slice(-12);
+  const cerradosY = mesesY.filter(esReal);
+  const nC = cerradosY.length;
+  const cids = canalComp === "todos" ? M.canales.map((c) => c.id) : [canalComp];
+  const tot = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
+  const realC = (cid, m) => (esReal(m) ? M.real[m]?.canales?.[cid]?.ventas || 0 : null);
+  const realF = (cid, f, m) => (esReal(m) ? M.real[m]?.familias?.[cid]?.[f] || 0 : null);
+  const hayFam = (m) => esReal(m) && !!M.real[m]?.familias && Object.keys(M.real[m].familias).length > 0;
+  const sumC = (fn, ms) => tot(ms.map((m) => tot(cids.map((cid) => fn(cid, m)))));
+  const pv = (a, b) => (b ? pctS(a / b - 1) : "–");
+  const cv = (a, b) => `<span class="${a - b < 0 ? "neg" : ""}">${b ? pctS(a / b - 1) : "–"}</span>`;
+  const difE = (a, b) => `<span class="${a - b < 0 ? "neg" : ""}">${a - b > 0 ? "+" : ""}${num(a - b)}</span>`;
+  const r12T = sumC(realC, real12), oyT = sumC(objCanal, mesesY);
+  const oCerr = sumC(objCanal, cerradosY), rCerr = sumC(realC, cerradosY);
+  const etRango = (ms) => (ms.length ? `${etMes(ms[0])} – ${etMes(ms[ms.length - 1])}` : "");
+  const nomSel = canalComp === "todos" ? "todos los canales" : canal(canalComp).nombre;
+
+  posPintado.objetivos = () => {
+    enlazarBarraObj();
+    $$("#fAnioComp button").forEach((b) => (b.onclick = () => { anioCompSel = b.dataset.y; pintar(); }));
+    $$("#fCanalComp button").forEach((b) => (b.onclick = () => { canalComp = b.dataset.c; pintar(); }));
+    const ant = mesesY.map((m) => sumC(realC, [sumaMes(m, -12)]) || null);
+    const ds = [
+      { label: `Real ${+y - 1}`, data: ant, backgroundColor: "#c9c4b8", borderRadius: 3 },
+      { label: `Objetivo ${y}`, data: mesesY.map((m) => sumC(objCanal, [m])), backgroundColor: "#9cc3ef", borderRadius: 3 },
+    ];
+    if (nC) ds.push({ type: "line", label: `Real ${y}`, data: mesesY.map((m) => (esReal(m) ? sumC(realC, [m]) : null)), borderColor: "#191919", backgroundColor: "#191919", borderWidth: 2, pointRadius: 4 });
+    charts.chComp = new Chart($("#chComp"), { type: "bar", data: { labels: mesesY.map((m) => MESES_ES[+m.slice(5) - 1]), datasets: ds }, options: baseOpts() });
+  };
+
+  let h = `<h2>Real vs previsión ${y}</h2>
+  <p class="intro">Lo que ha pasado de verdad (meses cerrados) frente a los objetivos de venta de ${y} (€ sin IVA). Sirve para ver si la previsión es coherente con el histórico y, según se vayan cerrando meses de ${y}, cuánto se está cumpliendo. Es solo de consulta: los objetivos se cambian en la pestaña de cada canal.</p>
+  ${tabsObjetivos(proximos12(), COMP)}
+  <div class="barra">${aniosComp().length > 1 ? `<span class="seg" id="fAnioComp">Año ${aniosComp().map((a) => `<button class="${a === y ? "on" : ""}" data-y="${a}">${a}</button>`).join("")}</span><span class="sep"></span>` : ""}<span class="seg" id="fCanalComp">Canal <button class="${canalComp === "todos" ? "on" : ""}" data-c="todos">Todos</button>${M.canales.map((c) => `<button class="${canalComp === c.id ? "on" : ""}" data-c="${c.id}">${esc(c.nombre)}</button>`).join("")}</span></div>
+  <div class="grid g4">
+    ${kpi("Real últimos 12 meses", k(r12T), `${etRango(real12)} · ${nomSel}`)}
+    ${kpi(`Objetivo ${y}`, k(oyT), `ene – dic ${y} · ${nomSel}`)}
+    ${kpi("Crecimiento previsto", `<span class="${oyT < r12T ? "neg" : ""}">${pv(oyT, r12T)}</span>`, `${oyT - r12T >= 0 ? "+" : ""}${k(oyT - r12T)} sobre los últimos 12 meses reales`)}
+    ${nC ? kpi(`Cumplimiento ${y} hasta ${etMes(cerradosY[nC - 1])}`, pctS(oCerr ? rCerr / oCerr : null), `Real ${k(rCerr)} frente a objetivo ${k(oCerr)}`) : kpi(`Cumplimiento ${y}`, "–", `Aparecerá al cerrar el primer mes de ${y} en «Datos reales»`)}
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Mes a mes: real ${+y - 1}, objetivo ${y}${nC ? ` y real ${y}` : ""} · ${esc(nomSel)}</h3><div class="chart-box"><canvas id="chComp"></canvas></div></div>`;
+
+  // Tabla 1: por canal (12 meses reales frente al año objetivo, y cumplimiento si ya hay meses cerrados)
+  h += `<div class="seccion-t"><h3>Por canal</h3><span class="mini">Últimos 12 meses reales (${etRango(real12)}) frente al objetivo de todo ${y}</span></div>
+  <div class="tabla-wrap"><table class="t obj sin-grupos"><thead><tr><th class="g">Canal</th><th class="real">Real 12 meses<br><span class="chip real">${etRango(real12)}</span></th><th class="real">Peso</th><th>Objetivo ${y}<br><span class="chip prev">ene – dic</span></th><th>Peso</th><th class="anual">Diferencia €</th><th class="anual">Var. %</th>${nC ? `<th>Objetivo hasta ${etMes(cerradosY[nC - 1])}</th><th class="real">Real hasta ${etMes(cerradosY[nC - 1])}</th><th class="anual">Cumplimiento</th>` : ""}</tr></thead><tbody>`;
+  const filaCanal = (clase, et, ids) => {
+    const r = tot(ids.map((cid) => tot(real12.map((m) => realC(cid, m))))), o = tot(ids.map((cid) => tot(mesesY.map((m) => objCanal(cid, m)))));
+    if (!r && !o) return "";
+    const oc = tot(ids.map((cid) => tot(cerradosY.map((m) => objCanal(cid, m))))), rc = tot(ids.map((cid) => tot(cerradosY.map((m) => realC(cid, m)))));
+    const R12 = tot(M.canales.map((c) => tot(real12.map((m) => realC(c.id, m))))), OY = tot(M.canales.map((c) => tot(mesesY.map((m) => objCanal(c.id, m)))));
+    return `<tr class="${clase}"><td class="g">${et}</td><td class="real">${num(r)}</td><td class="real">${pctS(R12 ? r / R12 : null)}</td><td class="prev">${num(o)}</td><td class="prev">${pctS(OY ? o / OY : null)}</td><td class="anual">${difE(o, r)}</td><td class="anual">${cv(o, r)}</td>${nC ? `<td class="prev">${num(oc)}</td><td class="real">${num(rc)}</td><td class="anual">${oc ? `<span class="${rc < oc ? "neg" : ""}">${pctS(rc / oc)}</span>` : "–"}</td>` : ""}</tr>`;
+  };
+  h += filaCanal("sec", "Todos los canales", M.canales.map((c) => c.id));
+  for (const c of M.canales) h += filaCanal(canalComp === c.id ? "cli" : "", esc(c.nombre), [c.id]);
+  h += `</tbody></table></div>`;
+
+  // Tabla 2: mes a mes, mismo mes del año anterior
+  h += `<div class="seccion-t"><h3>Mes a mes</h3><span class="mini">${esc(nomSel)} · cada mes de ${y} frente al mismo mes de ${+y - 1}${nC ? ` y, en los meses ya cerrados, real ${y} frente a objetivo` : ""}</span></div>
+  <div class="tabla-wrap"><table class="t obj sin-grupos"><thead><tr><th class="g">Mes</th><th class="real">Real ${+y - 1}<br><span class="chip real">mismo mes</span></th><th>Objetivo ${y}<br><span class="chip prev">objetivo</span></th><th class="anual">Var. % vs ${+y - 1}</th><th class="real">Real ${y}</th><th class="anual">Desviación €</th><th class="anual">Cumplimiento</th><th class="anual">Objetivo acumulado</th><th class="anual">Real acumulado ${y}</th></tr></thead><tbody>`;
+  let accO = 0, accR = 0, accA = 0, accOA = 0;
+  for (const m of mesesY) {
+    const mA = sumaMes(m, -12), aCerr = esReal(mA);
+    const a = aCerr ? sumC(realC, [mA]) : null, o = sumC(objCanal, [m]);
+    const r = esReal(m) ? sumC(realC, [m]) : null;
+    accO += o; if (r != null) accR += r;
+    if (a != null) { accA += a; accOA += o; }
+    h += `<tr><td class="g">${etMes(m)}</td><td class="real">${a != null ? num(a) : `<span class="mini">${etMes(mA)} sin cerrar</span>`}</td><td class="prev">${num(o)}</td><td class="anual">${a != null ? cv(o, a) : "–"}</td><td class="real">${r != null ? num(r) : ""}</td><td class="anual">${r != null ? difE(r, o) : ""}</td><td class="anual">${r != null && o ? `<span class="${r < o ? "neg" : ""}">${pctS(r / o)}</span>` : ""}</td><td class="anual">${num(accO)}</td><td class="anual">${r != null ? num(accR) : ""}</td></tr>`;
+  }
+  h += `<tr class="tot"><td class="g">Total ${y}</td><td class="real">${num(accA)}</td><td class="prev">${num(accO)}</td><td class="anual">${accA ? `${cv(accOA, accA)}<br><span class="mini">meses comparables</span>` : "–"}</td><td class="real">${nC ? num(accR) : ""}</td><td class="anual">${nC ? difE(rCerr, oCerr) : ""}</td><td class="anual">${nC && oCerr ? pctS(rCerr / oCerr) : ""}</td><td class="anual"></td><td class="anual"></td></tr></tbody></table></div>`;
+
+  // Tabla 3: por familia, solo en los meses que tienen desglose real por familia
+  const fams = [...new Set([...M.familias, ...M.skus.map((s) => s.familia)])];
+  const comparables = mesesY.filter((m) => hayFam(sumaMes(m, -12)));
+  if (comparables.length) {
+    const ant = comparables.map((m) => sumaMes(m, -12));
+    h += `<div class="seccion-t"><h3>Por familia</h3><span class="mini">${esc(nomSel)} · real ${etRango(ant)} frente a objetivo ${etRango(comparables)} (solo los meses con desglose real por familia)</span></div>
+    <div class="tabla-wrap"><table class="t obj sin-grupos"><thead><tr><th class="g">Familia</th><th class="real">Real ${etRango(ant)}</th><th class="real">Peso</th><th>Objetivo ${etRango(comparables)}</th><th>Peso</th><th class="anual">Diferencia €</th><th class="anual">Var. %</th></tr></thead><tbody>`;
+    const rF = (f) => tot(cids.map((cid) => tot(ant.map((m) => realF(cid, f, m))))), oF = (f) => tot(cids.map((cid) => tot(comparables.map((m) => objCanal(cid, m, f)))));
+    const RT = tot(fams.map(rF)), OT = tot(fams.map(oF));
+    for (const f of fams) {
+      const r = rF(f), o = oF(f); if (!r && !o) continue;
+      h += `<tr><td class="g"><span class="fam-dot" style="background:${famColor(f)}"></span>${esc(f)}</td><td class="real">${num(r)}</td><td class="real">${pctS(RT ? r / RT : null)}</td><td class="prev">${num(o)}</td><td class="prev">${pctS(OT ? o / OT : null)}</td><td class="anual">${difE(o, r)}</td><td class="anual">${cv(o, r)}</td></tr>`;
+    }
+    h += `<tr class="tot"><td class="g">Total</td><td class="real">${num(RT)}</td><td class="real"></td><td class="prev">${num(OT)}</td><td class="prev"></td><td class="anual">${difE(OT, RT)}</td><td class="anual">${cv(OT, RT)}</td></tr></tbody></table></div>`;
+  }
+  h += `<p class="nota">Real = ventas de los meses cerrados en «Datos reales». Objetivo = cifra de negocio puesta en la pestaña de cada canal; en los meses ya cerrados se sigue guardando para poder medir el cumplimiento. Los meses de ${+y - 1} que aún no están cerrados no entran en la comparación mes a mes. «Otros ingresos» (Ñam directo, transporte…) no forman parte de los objetivos y no se incluyen. En rojo, previsión por debajo de lo real o cumplimiento por debajo del objetivo.</p>`;
+  return h;
+}
+
 function vObjetivos() {
   filtroCanal ||= M.canales[0].id;
   if (filtroCanal === ACUM) return vObjAcumulado();
+  if (filtroCanal === COMP) return vObjComparativa();
   const c = canal(filtroCanal);
   const prevMeses = M.meses.filter((m) => !esReal(m));
   const p12m = prevMeses.slice(0, 12);
