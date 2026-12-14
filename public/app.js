@@ -478,38 +478,65 @@ function chartCanales(id, a) {
     plugins: { ...baseOpts().plugins, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${eur(c.parsed.x)}${c.datasetIndex ? " (" + pctS(c.parsed.x / a.canales[cs[c.dataIndex].id].ventas) + ")" : ""}` } } } }) });
 }
 
+let verGestion = 0; // 0 = año elegido arriba; 3 o 12 = últimos meses reales + próximos 12 meses
 function vPyG() {
-  const meses = mesesPeriodo();
-  const anual = anio !== "todo";
+  const ventana = verGestion > 0;
+  const realMeses = ventana ? M.meses.filter(esReal).slice(-verGestion) : [];
+  const prevMeses = ventana ? M.meses.filter((m) => !esReal(m)).slice(0, 12) : [];
+  const meses = ventana ? [...realMeses, ...prevMeses] : mesesPeriodo();
+  const nReal = realMeses.length;
+  const anual = !ventana && anio !== "todo";
+  const aR = agregado(realMeses), aP = agregado(prevMeses), aPN = agregado(prevMeses.slice(0, nReal));
+  posPintado.pyg = () => {
+    $("#gReal3").onchange = (e) => { verGestion = e.target.checked ? 3 : 0; pintar(); };
+    $("#gReal").onchange = (e) => { verGestion = e.target.checked ? 12 : 0; pintar(); };
+  };
+  const suma = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
+  // o.tot(vals, mesesDelTramo) calcula el total de un tramo; o.var: "pp" (ratios) o null (sin variación)
   const fila = (et, fn, o = {}) => {
     const vals = meses.map((m) => fn(R.meses[m], m));
-    const tot = o.tot ? o.tot(vals) : vals.reduce((a, b) => a + (b || 0), 0);
     const f = o.fmt || num;
-    return `<tr class="${o.c || ""}"><td>${et}</td>${vals.map((v, i) => `<td class="${esReal(meses[i]) ? "" : "prev"} ${o.signo ? cls(v) : ""}">${f(v)}</td>`).join("")}${anual ? `<td class="anual ${o.signo ? cls(tot) : ""}">${f(tot)}</td>` : ""}</tr>`;
+    const td = (v, m) => `<td class="${esReal(m) ? (ventana ? "real" : "") : "prev"} ${o.signo ? cls(v) : ""}">${f(v)}</td>`;
+    const tdTot = (v) => `<td class="anual ${o.signo ? cls(v) : ""}">${f(v)}</td>`;
+    const totDe = (ms) => (o.tot ? o.tot(ms) : suma(ms.map((m) => vals[meses.indexOf(m)])));
+    if (!ventana) {
+      return `<tr class="${o.c || ""}"><td>${et}</td>${vals.map((v, i) => td(v, meses[i])).join("")}${anual ? tdTot(totDe(meses)) : ""}</tr>`;
+    }
+    const tR = totDe(realMeses), tP = totDe(prevMeses), tPN = totDe(prevMeses.slice(0, nReal));
+    let vr = "–";
+    if (o.var === "pp") { if (tR != null && tPN != null) vr = ((tPN - tR) * 100).toFixed(1).replace(".", ",") + " p.p."; }
+    else if (o.var !== null && tR && tPN != null) vr = pctS(tPN / Math.abs(tR) - (tR < 0 ? -1 : 1));
+    return `<tr class="${o.c || ""}"><td>${et}</td>${realMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tR)}${prevMeses.map((m) => td(vals[meses.indexOf(m)], m)).join("")}${tdTot(tP)}<td class="anual">${vr}</td></tr>`;
   };
-  const agr = agregado(meses);
-  const ratio = (num_, den) => () => (agr[den] ? agr[num_] / agr[den] : null);
-  let h = `<h2>Cuadro de gestión</h2><p class="intro">Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal.</p>
-  <div class="tabla-wrap"><table class="t"><thead><tr><th>Concepto</th>${cabMeses(meses, anual ? `<th class="anual">Total ${anio}</th>` : "")}</tr></thead><tbody>`;
+  const ratio = (num_, den) => (ms) => { const a = ms === realMeses ? aR : ms === prevMeses ? aP : ms.length === nReal && ms[0] === prevMeses[0] ? aPN : agregado(ms); return a[den] ? a[num_] / a[den] : null; };
+  const sinTot = { tot: () => null, var: null };
+  const cab = ventana
+    ? `${realMeses.map((m) => `<th class="real">${etMes(m)}<br><span class="chip real">real</span></th>`).join("")}<th class="anual">Real ${nReal} meses</th>${prevMeses.map((m) => `<th>${etMes(m)}<br><span class="chip prev">prev.</span></th>`).join("")}<th class="anual">Próximos 12 meses</th><th class="anual">Var. próx. ${nReal} m<br>vs real ${nReal} m</th>`
+    : cabMeses(meses, anual ? `<th class="anual">Total ${anio}</th>` : "");
+  let h = `<h2>Cuadro de gestión</h2><p class="intro">${ventana ? `Últimos ${nReal} meses reales (en gris) frente a los próximos 12 meses de previsión (en azul claro), con su total y la variación de los ${nReal} primeros meses previstos frente a los ${nReal} últimos reales. No depende del año elegido arriba.` : "Meses reales en blanco y meses de previsión en azul claro. Las cifras de previsión salen de los objetivos de venta, el coste de producto y los gastos de cada canal."}</p>
+  <div class="barra"><label><input type="checkbox" id="gReal3" ${verGestion === 3 ? "checked" : ""}> Ver últimos 3 meses reales</label>
+    <label><input type="checkbox" id="gReal" ${verGestion === 12 ? "checked" : ""}> Ver últimos 12 meses reales</label>${ventana ? "" : `<span class="mini">Sin marcar, se muestra el año elegido arriba.</span>`}</div>
+  <div class="tabla-wrap"><table class="t${ventana ? " gest" : ""}"><thead><tr><th>Concepto</th>${cab}</tr></thead><tbody>`;
   h += fila("Ventas", (r) => r.ventas, { c: "tot" });
   M.canales.forEach((c) => (h += fila(c.nombre, (r) => r.canales[c.id].ventas, { c: "sub" })));
   h += fila("Otros ingresos (Ñam directo, transporte…)", (r) => r.otrosIngresos, { c: "sub" });
   h += fila("Coste de producto", (r) => r.coste);
   h += fila("Margen bruto", (r) => r.mb, { c: "tot", signo: 1 });
-  h += fila("% margen bruto", (r) => r.pctMb, { c: "pct", fmt: pctS, tot: ratio("mb", "ventas") });
+  h += fila("% margen bruto", (r) => r.pctMb, { c: "pct", fmt: pctS, tot: ratio("mb", "ventas"), var: "pp" });
   h += fila("Gastos de explotación de canal", (r) => r.gastosExpl);
   h += fila("Portes", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].portes || 0), 0) + r.otrosGastosExpl, { c: "sub" });
   h += fila("Marketing", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].marketing || 0), 0), { c: "sub" });
   h += fila("Otros", (r) => M.canales.reduce((s, c) => s + (r.canales[c.id].otros || 0), 0), { c: "sub" });
   h += fila("Margen neto de explotación", (r) => r.mn, { c: "tot", signo: 1 });
-  h += fila("% margen neto", (r) => r.pctMn, { c: "pct", fmt: pctS, tot: ratio("mn", "ventas") });
+  h += fila("% margen neto", (r) => r.pctMn, { c: "pct", fmt: pctS, tot: ratio("mn", "ventas"), var: "pp" });
   h += fila("Estructura", (r) => r.estructura);
   h += fila("EBITDA", (r) => r.ebitda, { c: "tot", signo: 1 });
-  h += fila("% EBITDA", (r) => r.pctEbitda, { c: "pct", fmt: pctS, tot: ratio("ebitda", "ventas") });
+  h += fila("% EBITDA", (r) => r.pctEbitda, { c: "pct", fmt: pctS, tot: ratio("ebitda", "ventas"), var: "pp" });
   let acc = 0;
-  h += fila("EBITDA acumulado", (r) => (acc += r.ebitda), { c: "pct", signo: 1, tot: () => null });
-  h += fila("Punto de equilibrio (ventas/mes)", (r) => r.equilibrio, { c: "pct", tot: () => null });
+  h += fila("EBITDA acumulado", (r) => (acc += r.ebitda), { c: "pct", signo: 1, ...sinTot });
+  h += fila("Punto de equilibrio (ventas/mes)", (r) => r.equilibrio, { c: "pct", ...sinTot });
   h += `</tbody></table></div>`;
+  if (ventana) h += `<p class="nota">«Real ${nReal} meses» y «Próximos 12 meses» suman cada tramo; los porcentajes se calculan sobre las ventas del tramo. La variación compara los ${nReal} primeros meses previstos con los ${nReal} últimos reales (en los porcentajes, diferencia en puntos). «EBITDA acumulado» acumula desde la primera columna visible.</p>`;
   return h;
 }
 

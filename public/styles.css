@@ -214,3 +214,5 @@ table.t.stock input { text-align: right; }
 .menu .menu-salir { display: block; padding: 6px 12px 8px; font-size: 13px; color: var(--bad); text-decoration: none; }
 .menu .menu-salir:hover { background: var(--line-2); }
 .menu-usuario:empty { display: none; }
+/* Cuadro de gestión con ventana de meses reales */
+table.t.gest td.real, table.t.gest th.real { background: #f7f7f4; color: var(--ink-2); }
