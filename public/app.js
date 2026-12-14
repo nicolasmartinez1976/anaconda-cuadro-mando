@@ -1443,11 +1443,12 @@ AJUSTES.push(["2026-12-inventario-sep26", () => {
 // Palomitas Sal Rosa del Himalaya (2701): 2.000 bolsas al mes de enero a diciembre de 2027.
 // Los objetivos se guardan en €, así que se escala cada canal/cliente para que la suma de
 // unidades (€ / precio del canal) dé 2.000, manteniendo el reparto entre canales.
+// Solo se tocan las líneas del cliente «General»; los clientes con nombre no cambian.
 AJUSTES.push(["2026-12-palomitas-sal-2000", () => {
   const s = sku("2701") || M.skus.find((x) => /palomitas/i.test(x.nombre) && /\bsal\b/i.test(x.nombre));
   if (!s) return;
   const UDS = 2000, meses = M.meses.filter((m) => m >= "2027-01" && m <= "2027-12");
-  const claves = Object.keys(M.objetivosEur).filter((kk) => kk.split("|")[2] === s.id);
+  const claves = Object.keys(M.objetivosEur).filter((kk) => { const [, cli, sid] = kk.split("|"); return sid === s.id && cli === "General"; });
   const precio = (kk) => +s.precios[kk.split("|")[0]] || 0;
   const udsMes = (m) => claves.reduce((a, kk) => a + (precio(kk) ? (+M.objetivosEur[kk][m] || 0) / precio(kk) : 0), 0);
   // Mes de referencia para el reparto si un mes no tiene objetivos: el último 2027 con datos.
