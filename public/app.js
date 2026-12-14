@@ -1440,36 +1440,6 @@ AJUSTES.push(["2026-12-inventario-sep26", () => {
   }
   M.supuestos.fechaStock ||= "2026-09-30";
 }]);
-// Palomitas Sal Rosa del Himalaya (2701): 2.000 bolsas al mes de enero a diciembre de 2027.
-// Los objetivos se guardan en €, así que se escala cada canal/cliente para que la suma de
-// unidades (€ / precio del canal) dé 2.000, manteniendo el reparto entre canales.
-// Solo se tocan las líneas del cliente «General»; los clientes con nombre no cambian.
-AJUSTES.push(["2026-12-palomitas-sal-2000", () => {
-  const s = sku("2701") || M.skus.find((x) => /palomitas/i.test(x.nombre) && /\bsal\b/i.test(x.nombre));
-  if (!s) return;
-  const UDS = 2000, meses = M.meses.filter((m) => m >= "2027-01" && m <= "2027-12");
-  const claves = Object.keys(M.objetivosEur).filter((kk) => { const [, cli, sid] = kk.split("|"); return sid === s.id && cli === "General"; });
-  const precio = (kk) => +s.precios[kk.split("|")[0]] || 0;
-  const udsMes = (m) => claves.reduce((a, kk) => a + (precio(kk) ? (+M.objetivosEur[kk][m] || 0) / precio(kk) : 0), 0);
-  // Mes de referencia para el reparto si un mes no tiene objetivos: el último 2027 con datos.
-  const ref = [...meses].reverse().find((m) => udsMes(m) > 0);
-  for (const m of meses) {
-    let base = m, u = udsMes(m);
-    if (!(u > 0)) { if (ref) { base = ref; u = udsMes(ref); } }
-    if (u > 0) {
-      for (const kk of claves) {
-        const v = +M.objetivosEur[kk][base] || 0;
-        if (v && precio(kk)) M.objetivosEur[kk][m] = Math.round(v * (UDS / u) * 100) / 100;
-        else delete M.objetivosEur[kk][m];
-      }
-    } else {
-      // Sin ningún objetivo previo: todo a Retail, cliente General.
-      const cid = M.canales.find((c) => c.id === "ret" && +s.precios.ret) ? "ret" : M.canales.find((c) => +s.precios[c.id])?.id;
-      if (!cid) return;
-      (M.objetivosEur[`${cid}|General|${s.id}`] ||= {})[m] = Math.round(UDS * s.precios[cid] * 100) / 100;
-    }
-  }
-}]);
 function aplicarAjustes() {
   M.ajustes ||= [];
   M.stock ||= {};
